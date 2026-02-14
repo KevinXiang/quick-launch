@@ -1,4 +1,4 @@
-// 初始化页面
+// Initialize page
 document.addEventListener('DOMContentLoaded', async () => {
   await loadWebsites();
   await loadPrompts();
@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /**
- * 加载网站列表
+ * Load website list
  */
 async function loadWebsites() {
   const websites = await getWebsites();
@@ -16,7 +16,7 @@ async function loadWebsites() {
   countEl.textContent = websites.length;
 
   if (websites.length === 0) {
-    container.innerHTML = '<p class="empty-hint">暂无网站</p>';
+    container.innerHTML = '<p class="empty-hint">No websites</p>';
     return;
   }
 
@@ -28,19 +28,19 @@ async function loadWebsites() {
       item.className = 'item';
       item.innerHTML = `
         <span class="item-name">${escapeHtml(website.name)}</span>
-        <button class="btn-launch" data-url="${escapeHtml(website.url)}" title="打开网站">🔗</button>
+        <button class="btn-launch" data-url="${escapeHtml(website.url)}" title="Open website">🔗</button>
       `;
       container.appendChild(item);
     }
   });
 
   if (container.children.length === 0) {
-    container.innerHTML = '<p class="empty-hint">暂无启用的网站</p>';
+    container.innerHTML = '<p class="empty-hint">No enabled websites</p>';
   }
 }
 
 /**
- * 加载 Prompt 列表
+ * Load Prompt list
  */
 async function loadPrompts() {
   const prompts = await getPrompts();
@@ -50,7 +50,7 @@ async function loadPrompts() {
   countEl.textContent = prompts.length;
 
   if (prompts.length === 0) {
-    container.innerHTML = '<p class="empty-hint">暂无 Prompts</p>';
+    container.innerHTML = '<p class="empty-hint">No Prompts</p>';
     return;
   }
 
@@ -61,29 +61,29 @@ async function loadPrompts() {
     item.className = 'item';
     item.innerHTML = `
       <span class="item-name">${escapeHtml(prompt.title)}</span>
-      <button class="btn-copy" data-content="${escapeHtml(prompt.content)}" title="复制内容">📋</button>
+      <button class="btn-copy" data-content="${escapeHtml(prompt.content)}" title="Copy content">📋</button>
     `;
     container.appendChild(item);
   });
 }
 
 /**
- * 设置事件监听
+ * Setup event listeners
  */
 function setupEventListeners() {
-  // 打开所有网站
+  // Launch all websites
   document.getElementById('launchAll').addEventListener('click', async () => {
     const result = await chrome.storage.local.get(['quick_launch_websites']);
     const websites = result.quick_launch_websites || [];
 
     if (websites.length === 0) {
-      showMessage('请先在设置中添加网站！');
+      showMessage('Please add websites in settings first!');
       return;
     }
 
     const enabledWebsites = websites.filter(site => site.enabled !== false);
     if (enabledWebsites.length === 0) {
-      showMessage('没有启用的网站！');
+      showMessage('No enabled websites!');
       return;
     }
 
@@ -98,18 +98,18 @@ function setupEventListeners() {
           await chrome.tabs.update(tab.id, { pinned: true });
           opened++;
         } catch (error) {
-          console.error(`无法打开网站 ${website.url}:`, error);
+          console.error(`Cannot open website ${website.url}:`, error);
         }
       }
     }
 
     if (opened > 0) {
-      showMessage(`已打开 ${opened} 个网站`);
+      showMessage(`${opened} websites opened`);
       window.close();
     }
   });
 
-  // 单独打开网站
+  // Open individual website
   document.getElementById('websiteList').addEventListener('click', async (e) => {
     if (e.target.classList.contains('btn-launch')) {
       const url = e.target.dataset.url;
@@ -117,27 +117,27 @@ function setupEventListeners() {
         await chrome.tabs.create({ url: url });
         window.close();
       } catch (error) {
-        showMessage('无法打开网站');
+        showMessage('Cannot open website');
       }
     }
   });
 
-  // 复制 Prompt
+  // Copy Prompt
   document.getElementById('promptList').addEventListener('click', async (e) => {
     if (e.target.classList.contains('btn-copy')) {
       const content = e.target.dataset.content;
       try {
         await navigator.clipboard.writeText(content);
-        showMessage('已复制到剪贴板');
+        showMessage('Copied to clipboard');
       } catch (error) {
-        showMessage('复制失败');
+        showMessage('Copy failed');
       }
     }
   });
 }
 
 /**
- * 显示提示消息
+ * Show toast message
  */
 function showMessage(message) {
   const toast = document.createElement('div');
@@ -158,7 +158,7 @@ function showMessage(message) {
 }
 
 /**
- * HTML 转义
+ * HTML escape
  */
 function escapeHtml(text) {
   const div = document.createElement('div');

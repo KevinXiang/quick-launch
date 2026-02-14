@@ -1,152 +1,152 @@
 # Quick Launch Chrome Extension
 
-一个高效的 Chrome 浏览器插件，帮助你快速启动常用工作网站，管理 AI Prompt。
+A high-efficiency Chrome browser extension that helps you quickly launch frequently used work websites and manage AI Prompts.
 
-## 功能特性
+## Features
 
-### 1. 常用网站快速启动
-- 在设置页面配置你常用的网站
-- 一键打开所有配置的网站
-- 自动将打开的网站设置为固定标签页（Pinned）
-- 支持启用/禁用单个网站
+### 1. Quick Launch for Frequently Used Websites
+- Configure your frequently used websites in the settings page
+- Launch all configured websites with one click
+- Automatically pin opened tabs
+- Enable/disable individual websites
 
-### 2. AI Prompt 管理
-- 添加和编辑常用的 AI Prompt
-- 通过右键菜单快速访问
-- 一键复制 Prompt 内容到剪贴板
-- 自动显示通知提示复制成功
+### 2. AI Prompt Management
+- Add and edit commonly used AI Prompts
+- Quick access via context menu (right-click menu)
+- One-click copy Prompt content to clipboard
+- Auto notification when copy succeeds
 
-### 3. 数据持久化
-- 所有数据保存在浏览器本地存储
-- 刷新页面不会丢失数据
-- 卸载插件前数据一直保留
+### 3. Data Persistence
+- All data saved in browser local storage
+- Data persists after page refresh
+- Data remains until extension is uninstalled
 
-### 4. 数据导入导出
-- 支持将所有配置导出为 JSON 文件
-- 支持从 JSON 文件导入数据
-- 方便数据备份和迁移
+### 4. Data Import/Export
+- Export all settings as JSON file
+- Import data from JSON file
+- Easy data backup and migration
 
-## 安装方法
+## Installation
 
-### 方式一：开发者模式安装
+### Method 1: Developer Mode Installation
 
-1. 下载或克隆本项目到本地
-2. 打开 Chrome 浏览器，访问 `chrome://extensions/`
-3. 开启右上角的"开发者模式"
-4. 点击"加载已解压的扩展程序"
-5. 选择项目根目录（包含 manifest.json 的目录）
-6. 插件安装完成！
+1. Download or clone this project locally
+2. Open Chrome browser and visit `chrome://extensions/`
+3. Enable "Developer mode" (top right toggle)
+4. Click "Load unpacked extension"
+5. Select the project root directory (containing manifest.json)
+6. Extension installation complete!
 
-### 方式二：打包安装
+### Method 2: Packaged Installation
 
-1. 在 `chrome://extensions/` 页面
-2. 点击"打包扩展程序"
-3. 选择项目根目录
-4. 生成 .crx 文件后拖入浏览器安装
+1. At `chrome://extensions/` page
+2. Click "Pack extension"
+3. Select project root directory
+4. Generate .crx file and drag into browser to install
 
-## 使用指南
+## Usage Guide
 
-### 配置常用网站
+### Configure Frequently Used Websites
 
-1. 点击插件图标，打开弹出页面
-2. 点击底部的"设置"按钮，进入设置页面
-3. 在"常用网站"部分点击"添加网站"
-4. 填写网站名称和 URL（例如：GitHub, https://github.com）
-5. 点击保存
+1. Click extension icon to open popup
+2. Click "Settings" button at bottom to enter settings page
+3. In "Frequently Used Websites" section, click "Add Website"
+4. Fill in website name and URL (e.g., GitHub, https://github.com)
+5. Click Save
 
-### 一键打开网站
+### Launch All Websites
 
-在弹出页面或设置页面点击"打开所有网站"按钮，所有已启用的网站将在新标签页中打开并自动固定。
+In popup or settings page, click "Launch All Websites" button, all enabled websites will open in new tabs and automatically pin.
 
-### 管理 AI Prompts
+### Manage AI Prompts
 
-1. 进入设置页面
-2. 在"AI Prompts"部分点击"添加 Prompt"
-3. 填写标题和内容
-4. 点击保存
+1. Go to settings page
+2. In "AI Prompts" section, click "Add Prompt"
+3. Fill in title and content
+4. Click Save
 
-### 使用右键菜单
+### Use Context Menu
 
-在任何网页上右键点击，选择"Quick Launch Prompts"子菜单中的 Prompt，内容会自动复制到剪贴板。
+Right-click anywhere on a webpage, select "Quick Launch Prompts" submenu, choose a Prompt, content will be automatically copied to clipboard.
 
-### 导入导出数据
+### Import/Export Data
 
-- **导出**：在设置页面"数据管理"部分点击"导出数据"，会下载一个 JSON 文件
-- **导入**：点击"导入数据"选择之前导出的 JSON 文件，确认后覆盖现有数据
+- **Export**: In settings page "Data Management" section, click "Export Data", a JSON file will be downloaded
+- **Import**: Click "Import Data" and select previously exported JSON file, confirm to overwrite existing data
 
-## 项目结构
+## Project Structure
 
 ```
 quick-launch/
-├── manifest.json              # 插件配置文件
-├── icons/                    # 插件图标
+├── manifest.json              # Extension configuration
+├── icons/                    # Extension icons
 ├── src/
-│   ├── background.js         # 后台服务（Service Worker）
-│   ├── offscreen.html       # 离屏文档（用于剪贴板操作）
-│   ├── popup/               # 弹出页面
+│   ├── background.js          # Background service (Service Worker)
+│   ├── offscreen.html          # Offscreen document (for clipboard operations)
+│   ├── popup/                # Popup page
 │   │   ├── popup.html
 │   │   ├── popup.js
 │   │   └── popup.css
-│   ├── options/             # 设置页面
+│   ├── options/              # Settings page
 │   │   ├── options.html
 │   │   ├── options.js
 │   │   └── options.css
-│   └── utils/              # 工具函数
-│       ├── storage.js      # 存储操作
-│       ├── export.js       # 导出功能
-│       └── import.js       # 导入功能
+│   └── utils/               # Utility functions
+│       ├── storage.js          # Storage operations
+│       ├── export.js          # Export functionality
+│       └── import.js          # Import functionality
 └── README.md
 ```
 
-## 技术栈
+## Tech Stack
 
-- **Manifest V3**: Chrome 最新扩展标准
-- **原生 JavaScript**: 无框架依赖
-- **Chrome Storage API**: 数据持久化
-- **Chrome Context Menus API**: 右键菜单
-- **Chrome Tabs API**: 标签页管理
-- **Chrome Offscreen API**: 剪贴板操作
+- **Manifest V3**: Chrome latest extension standard
+- **Vanilla JavaScript**: No framework dependencies
+- **Chrome Storage API**: Data persistence
+- **Chrome Context Menus API**: Context menu
+- **Chrome Tabs API**: Tab management
+- **Chrome Offscreen API**: Clipboard operations
 
-## 开发说明
+## Development Notes
 
-### 权限说明
+### Permissions Explanation
 
-插件需要以下权限：
-- `storage`: 用于保存配置数据
-- `tabs`: 用于创建和固定标签页
-- `contextMenus`: 用于创建右键菜单
-- `activeTab`: 用于访问当前标签页
-- `notifications`: 用于显示通知
+The extension requires the following permissions:
+- `storage`: For saving configuration data
+- `tabs`: For creating and pinning tabs
+- `contextMenus`: For creating context menu
+- `activeTab`: For accessing current tab
+- `notifications`: For showing notifications
 
-### 调试方法
+### Debugging Methods
 
-1. **后台脚本调试**：
-   - 访问 `chrome://extensions/`
-   - 找到插件，点击"Service Worker"查看日志
+1. **Background script debugging**:
+   - Visit `chrome://extensions/`
+   - Find the extension, click "Service Worker" to view logs
 
-2. **弹出页面调试**：
-   - 右键点击插件图标
-   - 选择"检查"
+2. **Popup page debugging**:
+   - Right-click extension icon
+   - Select "Inspect"
 
-3. **设置页面调试**：
-   - 打开设置页面
-   - 按 F12 打开开发者工具
+3. **Options page debugging**:
+   - Open settings page
+   - Press F12 to open developer tools
 
-## 常见问题
+## FAQ
 
-**Q: 为什么点击"打开所有网站"后有些网站没有打开？**
-A: 请检查网站的 URL 是否正确，必须包含协议（如 https://）。
+**Q: Why don\'t some websites open when clicking "Launch All Websites"?**
+A: Please check if the website URL is correct, must include protocol (like https://).
 
-**Q: 右键菜单中没有显示我的 Prompts？**
-A: 请确保在设置页面已经添加了 Prompts，并且刷新页面后菜单会自动更新。
+**Q: Why don\'t my Prompts show in the context menu?**
+A: Make sure you have added Prompts in the settings page, and the menu will update automatically after refreshing the page.
 
-**Q: 数据会同步到其他设备吗？**
-A: 目前数据存储在本地，不会同步。如需同步，可以使用导入导出功能。
+**Q: Will data sync to other devices?**
+A: Currently data is stored locally and will not sync. If you need sync, you can use the import/export functionality.
 
-## 许可证
+## License
 
 MIT License
 
-## 贡献
+## Contributing
 
-欢迎提交 Issue 和 Pull Request！
+Issues and Pull Requests are welcome!

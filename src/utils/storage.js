@@ -1,11 +1,11 @@
-// 数据存储键名常量
+// Data storage key constants
 const STORAGE_KEYS = {
   WEBSITES: 'quick_launch_websites',
   PROMPTS: 'quick_launch_prompts'
 };
 
 /**
- * 保存网站列表
+ * Save website list
  */
 async function saveWebsites(websites) {
   return new Promise((resolve, reject) => {
@@ -20,7 +20,7 @@ async function saveWebsites(websites) {
 }
 
 /**
- * 获取网站列表
+ * Get website list
  */
 async function getWebsites() {
   return new Promise((resolve, reject) => {
@@ -35,7 +35,7 @@ async function getWebsites() {
 }
 
 /**
- * 保存 Prompt 列表
+ * Save Prompt list
  */
 async function savePrompts(prompts) {
   return new Promise((resolve, reject) => {
@@ -50,7 +50,7 @@ async function savePrompts(prompts) {
 }
 
 /**
- * 获取 Prompt 列表
+ * Get Prompt list
  */
 async function getPrompts() {
   return new Promise((resolve, reject) => {
@@ -65,7 +65,7 @@ async function getPrompts() {
 }
 
 /**
- * 获取所有数据
+ * Get all data
  */
 async function getAllData() {
   const [websites, prompts] = await Promise.all([
@@ -76,7 +76,7 @@ async function getAllData() {
 }
 
 /**
- * 保存所有数据
+ * Save all data
  */
 async function saveAllData(data) {
   await Promise.all([
@@ -86,7 +86,7 @@ async function saveAllData(data) {
 }
 
 /**
- * 清空所有数据
+ * Clear all data
  */
 async function clearAllData() {
   return new Promise((resolve, reject) => {

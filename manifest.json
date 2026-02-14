@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Quick Launch",
   "version": "1.0.0",
-  "description": "快速启动常用网站和管理 AI Prompt",
+  "description": "Quickly launch frequently used websites and manage AI prompts",
   "permissions": [
     "storage",
     "tabs",

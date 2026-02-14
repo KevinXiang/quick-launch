@@ -1,5 +1,5 @@
 /**
- * 导入数据
+ * Import data
  */
 async function importData(event) {
   const file = event.target.files[0];
@@ -9,19 +9,19 @@ async function importData(event) {
     const text = await file.text();
     const importData = JSON.parse(text);
 
-    // 验证数据格式
+    // Validate data format
     if (!importData.data || !importData.data.websites || !importData.data.prompts) {
-      throw new Error('无效的数据格式');
+      throw new Error('Invalid data format');
     }
 
-    // 确认导入
-    const message = `找到 ${importData.data.websites.length} 个网站和 ${importData.data.prompts.length} 个 Prompts。\n\n` +
-                   `是否要覆盖现有数据？`;
+    // Confirm import
+    const message = `Found ${importData.data.websites.length} websites and ${importData.data.prompts.length} Prompts.\n\n` +
+                   `Do you want to overwrite existing data?`;
 
     if (confirm(message)) {
       await saveAllData(importData.data);
 
-      // 刷新页面数据
+      // Refresh page data
       if (typeof loadWebsites === 'function') {
         await loadWebsites();
       }
@@ -29,13 +29,13 @@ async function importData(event) {
         await loadPrompts();
       }
 
-      alert('数据导入成功！');
+      alert('Data imported successfully!');
     }
   } catch (error) {
-    console.error('导入失败:', error);
-    alert('导入失败: ' + error.message);
+    console.error('Import failed:', error);
+    alert('Import failed: ' + error.message);
   }
 
-  // 清空文件输入
+  // Clear file input
   event.target.value = '';
 }

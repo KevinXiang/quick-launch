@@ -1,79 +1,79 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quick Launch - 设置</title>
+  <title>Quick Launch - Settings</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <div class="container">
-    <h1>Quick Launch 设置</h1>
+    <h1>Quick Launch Settings</h1>
 
-    <!-- 网站管理部分 -->
+    <!-- Website Management Section -->
     <section class="section">
-      <h2>常用网站</h2>
+      <h2>Frequently Used Websites</h2>
       <div class="actions">
-        <button id="addWebsite" class="btn btn-primary">添加网站</button>
-        <button id="launchAll" class="btn btn-success">一键打开所有网站</button>
+        <button id="addWebsite" class="btn btn-primary">Add Website</button>
+        <button id="launchAll" class="btn btn-success">Launch All Websites</button>
       </div>
       <table class="data-table">
         <thead>
           <tr>
-            <th>名称</th>
+            <th>Name</th>
             <th>URL</th>
-            <th>启用</th>
-            <th>操作</th>
+            <th>Enabled</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody id="websiteList">
-          <!-- 动态生成 -->
+          <!-- Dynamically generated -->
         </tbody>
       </table>
-      <p class="empty-hint" id="websiteEmptyHint">暂无网站，点击上方按钮添加</p>
+      <p class="empty-hint" id="websiteEmptyHint">No websites yet, click the button above to add</p>
     </section>
 
-    <!-- Prompt 管理部分 -->
+    <!-- Prompt Management Section -->
     <section class="section">
       <h2>AI Prompts</h2>
       <div class="actions">
-        <button id="addPrompt" class="btn btn-primary">添加 Prompt</button>
+        <button id="addPrompt" class="btn btn-primary">Add Prompt</button>
       </div>
       <table class="data-table">
         <thead>
           <tr>
-            <th>标题</th>
-            <th>内容预览</th>
-            <th>操作</th>
+            <th>Title</th>
+            <th>Content Preview</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody id="promptList">
-          <!-- 动态生成 -->
+          <!-- Dynamically generated -->
         </tbody>
       </table>
-      <p class="empty-hint" id="promptEmptyHint">暂无 Prompts，点击上方按钮添加</p>
+      <p class="empty-hint" id="promptEmptyHint">No Prompts yet, click the button above to add</p>
     </section>
 
-    <!-- 数据导入导出部分 -->
+    <!-- Data Import/Export Section -->
     <section class="section">
-      <h2>数据管理</h2>
+      <h2>Data Management</h2>
       <div class="actions">
-        <button id="exportData" class="btn btn-info">导出数据</button>
-        <button id="importData" class="btn btn-warning">导入数据</button>
+        <button id="exportData" class="btn btn-info">Export Data</button>
+        <button id="importData" class="btn btn-warning">Import Data</button>
         <input type="file" id="importFile" accept=".json" style="display: none;">
       </div>
     </section>
   </div>
 
-  <!-- 网站编辑模态框 -->
+  <!-- Website Edit Modal -->
   <div id="websiteModal" class="modal">
     <div class="modal-content">
       <span class="close" data-target="websiteModal">&times;</span>
-      <h2 id="websiteModalTitle">添加网站</h2>
+      <h2 id="websiteModalTitle">Add Website</h2>
       <form id="websiteForm">
         <div class="form-group">
-          <label for="websiteName">名称:</label>
-          <input type="text" id="websiteName" required placeholder="例如: GitHub">
+          <label for="websiteName">Name:</label>
+          <input type="text" id="websiteName" required placeholder="e.g., GitHub">
         </div>
         <div class="form-group">
           <label for="websiteUrl">URL:</label>
@@ -82,34 +82,34 @@
         <div class="form-group checkbox-group">
           <label>
             <input type="checkbox" id="websiteEnabled" checked>
-            启用
+            Enabled
           </label>
         </div>
         <div class="form-actions">
-          <button type="button" class="btn btn-secondary cancel-btn">取消</button>
-          <button type="submit" class="btn btn-primary">保存</button>
+          <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Prompt 编辑模态框 -->
+  <!-- Prompt Edit Modal -->
   <div id="promptModal" class="modal">
     <div class="modal-content">
       <span class="close" data-target="promptModal">&times;</span>
-      <h2 id="promptModalTitle">添加 Prompt</h2>
+      <h2 id="promptModalTitle">Add Prompt</h2>
       <form id="promptForm">
         <div class="form-group">
-          <label for="promptTitle">标题:</label>
-          <input type="text" id="promptTitle" required placeholder="例如: 代码审查">
+          <label for="promptTitle">Title:</label>
+          <input type="text" id="promptTitle" required placeholder="e.g., Code Review">
         </div>
         <div class="form-group">
-          <label for="promptContent">内容:</label>
-          <textarea id="promptContent" rows="10" required placeholder="请输入 Prompt 内容..."></textarea>
+          <label for="promptContent">Content:</label>
+          <textarea id="promptContent" rows="10" required placeholder="Enter prompt content..."></textarea>
         </div>
         <div class="form-actions">
-          <button type="button" class="btn btn-secondary cancel-btn">取消</button>
-          <button type="submit" class="btn btn-primary">保存</button>
+          <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
         </div>
       </form>
     </div>

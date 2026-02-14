@@ -1,8 +1,8 @@
-// 当前编辑的数据
+// Currently editing data
 let currentEditingWebsite = null;
 let currentEditingPrompt = null;
 
-// 初始化页面
+// Initialize page
 document.addEventListener('DOMContentLoaded', async () => {
   await loadWebsites();
   await loadPrompts();
@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /**
- * 加载网站列表
+ * Load website list
  */
 async function loadWebsites() {
   const websites = await getWebsites();
@@ -32,7 +32,7 @@ async function loadWebsites() {
 }
 
 /**
- * 创建网站行
+ * Create website row
  */
 function createWebsiteRow(website, index) {
   const row = document.createElement('tr');
@@ -41,15 +41,15 @@ function createWebsiteRow(website, index) {
     <td><a href="${escapeHtml(website.url)}" target="_blank" class="url-link">${escapeHtml(website.url)}</a></td>
     <td>${website.enabled !== false ? '✓' : '✗'}</td>
     <td>
-      <button class="btn btn-sm btn-edit" data-type="website" data-index="${index}">编辑</button>
-      <button class="btn btn-sm btn-delete" data-type="website" data-index="${index}">删除</button>
+      <button class="btn btn-sm btn-edit" data-type="website" data-index="${index}">Edit</button>
+      <button class="btn btn-sm btn-delete" data-type="website" data-index="${index}">Delete</button>
     </td>
   `;
   return row;
 }
 
 /**
- * 加载 Prompt 列表
+ * Load Prompt list
  */
 async function loadPrompts() {
   const prompts = await getPrompts();
@@ -71,7 +71,7 @@ async function loadPrompts() {
 }
 
 /**
- * 创建 Prompt 行
+ * Create Prompt row
  */
 function createPromptRow(prompt, index) {
   const row = document.createElement('tr');
@@ -83,40 +83,40 @@ function createPromptRow(prompt, index) {
     <td>${escapeHtml(prompt.title)}</td>
     <td><span class="content-preview">${escapeHtml(preview)}</span></td>
     <td>
-      <button class="btn btn-sm btn-edit" data-type="prompt" data-index="${index}">编辑</button>
-      <button class="btn btn-sm btn-delete" data-type="prompt" data-index="${index}">删除</button>
+      <button class="btn btn-sm btn-edit" data-type="prompt" data-index="${index}">Edit</button>
+      <button class="btn btn-sm btn-delete" data-type="prompt" data-index="${index}">Delete</button>
     </td>
   `;
   return row;
 }
 
 /**
- * 设置事件监听
+ * Setup event listeners
  */
 function setupEventListeners() {
-  // 添加网站
+  // Add website
   document.getElementById('addWebsite').addEventListener('click', () => {
     openWebsiteModal();
   });
 
-  // 添加 Prompt
+  // Add Prompt
   document.getElementById('addPrompt').addEventListener('click', () => {
     openPromptModal();
   });
 
-  // 一键打开所有网站
+  // Launch all websites
   document.getElementById('launchAll').addEventListener('click', async () => {
     const result = await chrome.storage.local.get(['quick_launch_websites']);
     const websites = result.quick_launch_websites || [];
 
     if (websites.length === 0) {
-      alert('请先添加网站！');
+      alert('Please add websites first!');
       return;
     }
 
     const enabledWebsites = websites.filter(site => site.enabled !== false);
     if (enabledWebsites.length === 0) {
-      alert('没有启用的网站！');
+      alert('No enabled websites!');
       return;
     }
 
@@ -129,28 +129,28 @@ function setupEventListeners() {
           });
           await chrome.tabs.update(tab.id, { pinned: true });
         } catch (error) {
-          console.error(`无法打开网站 ${website.url}:`, error);
-          alert(`无法打开网站 ${website.name}: ${error.message}`);
+          console.error(`Cannot open website ${website.url}:`, error);
+          alert(`Cannot open website ${website.name}: ${error.message}`);
         }
       }
     }
   });
 
-  // 导出数据
+  // Export data
   document.getElementById('exportData').addEventListener('click', exportData);
 
-  // 导入数据
+  // Import data
   document.getElementById('importData').addEventListener('click', () => {
     document.getElementById('importFile').click();
   });
 
   document.getElementById('importFile').addEventListener('change', importData);
 
-  // 表单提交
+  // Form submit
   document.getElementById('websiteForm').addEventListener('submit', handleWebsiteSubmit);
   document.getElementById('promptForm').addEventListener('submit', handlePromptSubmit);
 
-  // 模态框关闭
+  // Modal close
   document.querySelectorAll('.close').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const modalId = e.target.dataset.target;
@@ -158,18 +158,18 @@ function setupEventListeners() {
     });
   });
 
-  // 取消按钮
+  // Cancel button
   document.querySelectorAll('.cancel-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.target.closest('.modal').style.display = 'none';
     });
   });
 
-  // 表格按钮事件委托
+  // Table button event delegation
   document.getElementById('websiteList').addEventListener('click', handleTableClick);
   document.getElementById('promptList').addEventListener('click', handleTableClick);
 
-  // 点击模态框外部关闭
+  // Click outside modal to close
   window.addEventListener('click', (e) => {
     if (e.target.classList.contains('modal')) {
       e.target.style.display = 'none';
@@ -178,7 +178,7 @@ function setupEventListeners() {
 }
 
 /**
- * 处理表格点击
+ * Handle table click
  */
 async function handleTableClick(e) {
   if (!e.target.classList.contains('btn-edit') && !e.target.classList.contains('btn-delete')) {
@@ -193,7 +193,7 @@ async function handleTableClick(e) {
       const websites = await getWebsites();
       openWebsiteModal(websites[index], index);
     } else if (e.target.classList.contains('btn-delete')) {
-      if (confirm('确定要删除这个网站吗？')) {
+      if (confirm('Are you sure you want to delete this website?')) {
         const websites = await getWebsites();
         websites.splice(index, 1);
         await saveWebsites(websites);
@@ -205,7 +205,7 @@ async function handleTableClick(e) {
       const prompts = await getPrompts();
       openPromptModal(prompts[index], index);
     } else if (e.target.classList.contains('btn-delete')) {
-      if (confirm('确定要删除这个 Prompt 吗？')) {
+      if (confirm('Are you sure you want to delete this Prompt?')) {
         const prompts = await getPrompts();
         prompts.splice(index, 1);
         await savePrompts(prompts);
@@ -216,19 +216,19 @@ async function handleTableClick(e) {
 }
 
 /**
- * 打开网站模态框
+ * Open website modal
  */
 function openWebsiteModal(website = null, index = null) {
   currentEditingWebsite = website ? { ...website, index } : null;
   const modal = document.getElementById('websiteModal');
 
   if (website) {
-    document.getElementById('websiteModalTitle').textContent = '编辑网站';
+    document.getElementById('websiteModalTitle').textContent = 'Edit Website';
     document.getElementById('websiteName').value = website.name;
     document.getElementById('websiteUrl').value = website.url;
     document.getElementById('websiteEnabled').checked = website.enabled !== false;
   } else {
-    document.getElementById('websiteModalTitle').textContent = '添加网站';
+    document.getElementById('websiteModalTitle').textContent = 'Add Website';
     document.getElementById('websiteForm').reset();
     document.getElementById('websiteEnabled').checked = true;
   }
@@ -238,18 +238,18 @@ function openWebsiteModal(website = null, index = null) {
 }
 
 /**
- * 打开 Prompt 模态框
+ * Open Prompt modal
  */
 function openPromptModal(prompt = null, index = null) {
   currentEditingPrompt = prompt ? { ...prompt, index } : null;
   const modal = document.getElementById('promptModal');
 
   if (prompt) {
-    document.getElementById('promptModalTitle').textContent = '编辑 Prompt';
+    document.getElementById('promptModalTitle').textContent = 'Edit Prompt';
     document.getElementById('promptTitle').value = prompt.title;
     document.getElementById('promptContent').value = prompt.content;
   } else {
-    document.getElementById('promptModalTitle').textContent = '添加 Prompt';
+    document.getElementById('promptModalTitle').textContent = 'Add Prompt';
     document.getElementById('promptForm').reset();
   }
 
@@ -258,7 +258,7 @@ function openPromptModal(prompt = null, index = null) {
 }
 
 /**
- * 处理网站表单提交
+ * Handle website form submit
  */
 async function handleWebsiteSubmit(e) {
   e.preventDefault();
@@ -283,7 +283,7 @@ async function handleWebsiteSubmit(e) {
 }
 
 /**
- * 处理 Prompt 表单提交
+ * Handle Prompt form submit
  */
 async function handlePromptSubmit(e) {
   e.preventDefault();
@@ -307,7 +307,7 @@ async function handlePromptSubmit(e) {
 }
 
 /**
- * 关闭所有模态框
+ * Close all modals
  */
 function closeModals() {
   document.querySelectorAll('.modal').forEach(modal => {
@@ -318,7 +318,7 @@ function closeModals() {
 }
 
 /**
- * HTML 转义
+ * HTML escape
  */
 function escapeHtml(text) {
   const div = document.createElement('div');
