@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Launch</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Quick Launch</h1>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>快速启动</h2>
+      </div>
+      <button id="launchAll" class="btn btn-primary btn-block">
+        <span class="btn-icon">🚀</span>
+        打开所有网站
+      </button>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>网站列表</h2>
+        <span id="websiteCount" class="count">0</span>
+      </div>
+      <div id="websiteList" class="item-list">
+        <p class="empty-hint">暂无网站</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Prompts</h2>
+        <span id="promptCount" class="count">0</span>
+      </div>
+      <div id="promptList" class="item-list">
+        <p class="empty-hint">暂无 Prompts</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <a href="options.html" id="settingsBtn" class="settings-link">
+        <span class="icon">⚙️</span>
+        设置
+      </a>
+    </div>
+  </div>
+
+  <script src="../utils/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
