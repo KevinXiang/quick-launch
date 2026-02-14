@@ -1,10 +1,13 @@
-// Initialize on extension install
+// Initialize on extension install or startup
 chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
-    // Create context menu
+    // Create context menu on install
     await createContextMenus();
   }
 });
+
+// Also create menu when service worker starts up
+createContextMenus();
 
 // Listen for storage changes, dynamically update context menu
 chrome.storage.onChanged.addListener((changes, areaName) => {
@@ -21,22 +24,35 @@ async function createContextMenus() {
     chrome.storage.local.get(['quick_launch_prompts'], (result) => {
       const prompts = result.quick_launch_prompts || [];
 
-      // Create parent menu
-      chrome.contextMenus.create({
-        id: 'quick_launch_parent',
-        title: 'Quick Launch Prompts',
-        contexts: ['selection', 'link', 'image', 'video', 'audio', 'page']
-      }, () => {
-        // Create submenu for each prompt
-        prompts.forEach((prompt, index) => {
-          chrome.contextMenus.create({
-            id: `prompt_${index}`,
-            parentId: 'quick_launch_parent',
-            title: prompt.title || `Prompt ${index + 1}`,
-            contexts: ['selection', 'link', 'image', 'video', 'audio', 'page']
-          });
+      // Remove all existing menus first
+      chrome.contextMenus.removeAll(() => {
+        // Create parent menu
+        chrome.contextMenus.create({
+          id: 'quick_launch_parent',
+          title: 'Quick Launch Prompts',
+          contexts: ['selection', 'link', 'image', 'video', 'audio', 'page']
+        }, () => {
+          if (prompts.length === 0) {
+            // No prompts, add disabled placeholder item
+            chrome.contextMenus.create({
+              id: 'no_prompts_placeholder',
+              parentId: 'quick_launch_parent',
+              title: 'No prompts configured',
+              enabled: false
+            });
+          } else {
+            // Create submenu for each prompt
+            prompts.forEach((prompt, index) => {
+              chrome.contextMenus.create({
+                id: `prompt_${index}`,
+                parentId: 'quick_launch_parent',
+                title: prompt.title || `Prompt ${index + 1}`,
+                contexts: ['selection', 'link', 'image', 'video', 'audio', 'page']
+              });
+            });
+          }
+          resolve();
         });
-        resolve();
       });
     });
   });
@@ -46,12 +62,7 @@ async function createContextMenus() {
  * Recreate context menu
  */
 async function recreateContextMenus() {
-  // Remove all menus first
-  await new Promise((resolve) => {
-    chrome.contextMenus.removeAll(() => {
-      createContextMenus().then(resolve);
-    });
-  });
+  await createContextMenus();
 }
 
 /**
