@@ -26,7 +26,7 @@ async function loadWebsites() {
   emptyHint.style.display = 'none';
 
   websites.forEach((website, index) => {
-    const row = createWebsiteRow(website, index);
+    const row = createWebsiteRow(website, index, websites.length);
     tbody.appendChild(row);
   });
 }
@@ -34,13 +34,15 @@ async function loadWebsites() {
 /**
  * Create website row
  */
-function createWebsiteRow(website, index) {
+function createWebsiteRow(website, index, total) {
   const row = document.createElement('tr');
   row.innerHTML = `
     <td>${escapeHtml(website.name)}</td>
     <td><a href="${escapeHtml(website.url)}" target="_blank" class="url-link">${escapeHtml(website.url)}</a></td>
     <td>${website.enabled !== false ? '✓' : '✗'}</td>
     <td>
+      <button class="btn btn-sm btn-move" data-type="website" data-action="up" data-index="${index}" ${index === 0 ? 'disabled' : ''}>↑</button>
+      <button class="btn btn-sm btn-move" data-type="website" data-action="down" data-index="${index}" ${index === total - 1 ? 'disabled' : ''}>↓</button>
       <button class="btn btn-sm btn-edit" data-type="website" data-index="${index}">Edit</button>
       <button class="btn btn-sm btn-delete" data-type="website" data-index="${index}">Delete</button>
     </td>
@@ -65,7 +67,7 @@ async function loadPrompts() {
   emptyHint.style.display = 'none';
 
   prompts.forEach((prompt, index) => {
-    const row = createPromptRow(prompt, index);
+    const row = createPromptRow(prompt, index, prompts.length);
     tbody.appendChild(row);
   });
 }
@@ -73,7 +75,7 @@ async function loadPrompts() {
 /**
  * Create Prompt row
  */
-function createPromptRow(prompt, index) {
+function createPromptRow(prompt, index, total) {
   const row = document.createElement('tr');
   const preview = prompt.content.length > 50
     ? prompt.content.substring(0, 50) + '...'
@@ -83,6 +85,8 @@ function createPromptRow(prompt, index) {
     <td>${escapeHtml(prompt.title)}</td>
     <td><span class="content-preview">${escapeHtml(preview)}</span></td>
     <td>
+      <button class="btn btn-sm btn-move" data-type="prompt" data-action="up" data-index="${index}" ${index === 0 ? 'disabled' : ''}>↑</button>
+      <button class="btn btn-sm btn-move" data-type="prompt" data-action="down" data-index="${index}" ${index === total - 1 ? 'disabled' : ''}>↓</button>
       <button class="btn btn-sm btn-edit" data-type="prompt" data-index="${index}">Edit</button>
       <button class="btn btn-sm btn-delete" data-type="prompt" data-index="${index}">Delete</button>
     </td>
@@ -120,9 +124,8 @@ function setupEventListeners() {
       return;
     }
 
-    // Open in reverse order (last one first)
-    for (let i = enabledWebsites.length - 1; i >= 0; i--) {
-      const website = enabledWebsites[i];
+    // Open in configured order
+    for (const website of enabledWebsites) {
       if (website.url) {
         try {
           const tab = await chrome.tabs.create({
@@ -183,12 +186,38 @@ function setupEventListeners() {
  * Handle table click
  */
 async function handleTableClick(e) {
-  if (!e.target.classList.contains('btn-edit') && !e.target.classList.contains('btn-delete')) {
+  if (!e.target.classList.contains('btn-edit') &&
+      !e.target.classList.contains('btn-delete') &&
+      !e.target.classList.contains('btn-move')) {
     return;
   }
 
   const type = e.target.dataset.type;
   const index = parseInt(e.target.dataset.index);
+
+  if (e.target.classList.contains('btn-move')) {
+    const action = e.target.dataset.action;
+    if (type === 'website') {
+      const websites = await getWebsites();
+      const targetIndex = action === 'up' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= websites.length) {
+        return;
+      }
+      [websites[index], websites[targetIndex]] = [websites[targetIndex], websites[index]];
+      await saveWebsites(websites);
+      await loadWebsites();
+    } else if (type === 'prompt') {
+      const prompts = await getPrompts();
+      const targetIndex = action === 'up' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= prompts.length) {
+        return;
+      }
+      [prompts[index], prompts[targetIndex]] = [prompts[targetIndex], prompts[index]];
+      await savePrompts(prompts);
+      await loadPrompts();
+    }
+    return;
+  }
 
   if (type === 'website') {
     if (e.target.classList.contains('btn-edit')) {

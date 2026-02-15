@@ -69,6 +69,13 @@ h1 {
   transform: translateY(0);
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 .btn-primary {
   background-color: #3498db;
   color: white;
@@ -136,6 +143,18 @@ h1 {
 
 .btn-delete:hover {
   background-color: #c0392b;
+}
+
+.btn-move {
+  background-color: #8e44ad;
+  color: white;
+  margin-right: 5px;
+  min-width: 34px;
+  padding: 5px 8px;
+}
+
+.btn-move:hover {
+  background-color: #7d3c98;
 }
 
 .data-table {
