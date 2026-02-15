@@ -1,152 +1,120 @@
 # Quick Launch Chrome Extension
 
-A high-efficiency Chrome browser extension that helps you quickly launch frequently used work websites and manage AI Prompts.
+A Manifest V3 Chrome extension for quickly opening frequently used websites and managing AI prompts.
 
-## Features
+## Current Features
 
-### 1. Quick Launch for Frequently Used Websites
-- Configure your frequently used websites in the settings page
-- Launch all configured websites with one click
-- Automatically pin opened tabs
-- Enable/disable individual websites
+### 1) Website Management and Quick Launch
+- Add, edit, and delete websites on the Options page
+- Enable/disable each website
+- Custom ordering with move up/down controls
+- Launch all enabled websites from both Options and Popup pages
+- Newly opened tabs are automatically pinned
+- Launch-all order is **reverse order** (last item opens first)
 
-### 2. AI Prompt Management
-- Add and edit commonly used AI Prompts
-- Quick access via context menu (right-click menu)
-- One-click copy Prompt content to clipboard
-- Auto notification when copy succeeds
+### 2) Prompt Management
+- Add, edit, and delete prompts on the Options page
+- Custom prompt ordering with move up/down controls
+- One-click prompt copy in the Popup page
+- `Quick Launch Prompts` context menu follows the current prompt order
 
-### 3. Data Persistence
-- All data saved in browser local storage
-- Data persists after page refresh
-- Data remains until extension is uninstalled
+### 3) Enhanced Context-Menu Copy
+- Service Worker handles context-menu click events
+- Primary copy path: current tab context
+- Fallback copy path: Offscreen Document
+- Success/failure feedback via notifications
 
-### 4. Data Import/Export
-- Export all settings as JSON file
-- Import data from JSON file
-- Easy data backup and migration
+### 4) Data Import and Export
+- Export all settings as a JSON backup file
+- Import JSON and overwrite existing data
+- Auto-refresh website and prompt lists after import
 
-## Installation
+### 5) Data Persistence
+- All data is stored in `chrome.storage.local`
+- Data remains after browser refresh/restart
 
-### Method 1: Developer Mode Installation
+## Installation (Developer Mode)
 
-1. Download or clone this project locally
-2. Open Chrome browser and visit `chrome://extensions/`
-3. Enable "Developer mode" (top right toggle)
-4. Click "Load unpacked extension"
-5. Select the project root directory (containing manifest.json)
-6. Extension installation complete!
+1. Open `chrome://extensions/`
+2. Enable **Developer mode**
+3. Click **Load unpacked**
+4. Select this project root directory (the one containing manifest.json)
 
-### Method 2: Packaged Installation
+## Usage
 
-1. At `chrome://extensions/` page
-2. Click "Pack extension"
-3. Select project root directory
-4. Generate .crx file and drag into browser to install
-
-## Usage Guide
-
-### Configure Frequently Used Websites
-
-1. Click extension icon to open popup
-2. Click "Settings" button at bottom to enter settings page
-3. In "Frequently Used Websites" section, click "Add Website"
-4. Fill in website name and URL (e.g., GitHub, https://github.com)
-5. Click Save
+### Configure Websites
+1. Open Popup and click `Settings`
+2. In `Frequently Used Websites`, click `Add Website`
+3. Enter name and URL (must include protocol, e.g. `https://`)
+4. Save and optionally adjust order with move up/down
 
 ### Launch All Websites
+- Click `Launch All Websites` in Popup or Options
+- Only enabled websites are opened
+- Websites open in reverse order and are pinned
 
-In popup or settings page, click "Launch All Websites" button, all enabled websites will open in new tabs and automatically pin.
+### Configure Prompts
+1. In `AI Prompts`, click `Add Prompt`
+2. Enter title and content
+3. Save and optionally reorder with move up/down
 
-### Manage AI Prompts
+### Use Prompts
+- **Popup:** click the copy button on a prompt item
+- **Web page context menu:** `Quick Launch Prompts` → select a prompt to copy
 
-1. Go to settings page
-2. In "AI Prompts" section, click "Add Prompt"
-3. Fill in title and content
-4. Click Save
-
-### Use Context Menu
-
-Right-click anywhere on a webpage, select "Quick Launch Prompts" submenu, choose a Prompt, content will be automatically copied to clipboard.
-
-### Import/Export Data
-
-- **Export**: In settings page "Data Management" section, click "Export Data", a JSON file will be downloaded
-- **Import**: Click "Import Data" and select previously exported JSON file, confirm to overwrite existing data
+### Import / Export
+- `Export Data`: download a backup JSON
+- `Import Data`: choose a JSON file and confirm overwrite
 
 ## Project Structure
 
 ```
 quick-launch/
-├── manifest.json              # Extension configuration
-├── icons/                    # Extension icons
-├── src/
-│   ├── background.js          # Background service (Service Worker)
-│   ├── offscreen.html          # Offscreen document (for clipboard operations)
-│   ├── popup/                # Popup page
-│   │   ├── popup.html
-│   │   ├── popup.js
-│   │   └── popup.css
-│   ├── options/              # Settings page
-│   │   ├── options.html
-│   │   ├── options.js
-│   │   └── options.css
-│   └── utils/               # Utility functions
-│       ├── storage.js          # Storage operations
-│       ├── export.js          # Export functionality
-│       └── import.js          # Import functionality
-└── README.md
+├── manifest.json
+├── icons/
+│   ├── icon16.png
+│   ├── icon48.png
+│   └── icon128.png
+└── src/
+    ├── background.js         # Context menu, notifications, copy orchestration
+    ├── offscreen.html        # Offscreen document
+    ├── offscreen.js          # Offscreen clipboard logic
+    ├── popup/
+    │   ├── popup.html
+    │   ├── popup.css
+    │   └── popup.js
+    ├── options/
+    │   ├── options.html
+    │   ├── options.css
+    │   └── options.js
+    └── utils/
+        ├── storage.js
+        ├── export.js
+        └── import.js
 ```
 
-## Tech Stack
+## Permissions
 
-- **Manifest V3**: Chrome latest extension standard
-- **Vanilla JavaScript**: No framework dependencies
-- **Chrome Storage API**: Data persistence
-- **Chrome Context Menus API**: Context menu
-- **Chrome Tabs API**: Tab management
-- **Chrome Offscreen API**: Clipboard operations
+This extension currently uses the following permissions in `manifest.json`:
 
-## Development Notes
+- `storage`: persist websites/prompts and settings
+- `tabs`: create tabs and pin tabs
+- `scripting`: execute clipboard copy script in active tab context
+- `contextMenus`: create right-click menus
+- `activeTab`: access the currently active tab
+- `notifications`: show copy status notifications
+- `offscreen`: create offscreen document for clipboard fallback
+- `clipboardWrite`: write text to clipboard
 
-### Permissions Explanation
+## Debugging
 
-The extension requires the following permissions:
-- `storage`: For saving configuration data
-- `tabs`: For creating and pinning tabs
-- `contextMenus`: For creating context menu
-- `activeTab`: For accessing current tab
-- `notifications`: For showing notifications
+- Background / Service Worker logs: open `chrome://extensions/`, then open the extension's Service Worker
+- Popup debugging: right-click extension icon → `Inspect`
+- Options debugging: open the Options page and press `F12`
 
-### Debugging Methods
+## Known Behavior
 
-1. **Background script debugging**:
-   - Visit `chrome://extensions/`
-   - Find the extension, click "Service Worker" to view logs
+- Data is local-only (`chrome.storage.local`) and does not auto-sync across devices
+- Website and prompt ordering are based on array order in storage
 
-2. **Popup page debugging**:
-   - Right-click extension icon
-   - Select "Inspect"
 
-3. **Options page debugging**:
-   - Open settings page
-   - Press F12 to open developer tools
-
-## FAQ
-
-**Q: Why don\'t some websites open when clicking "Launch All Websites"?**
-A: Please check if the website URL is correct, must include protocol (like https://).
-
-**Q: Why don\'t my Prompts show in the context menu?**
-A: Make sure you have added Prompts in the settings page, and the menu will update automatically after refreshing the page.
-
-**Q: Will data sync to other devices?**
-A: Currently data is stored locally and will not sync. If you need sync, you can use the import/export functionality.
-
-## License
-
-MIT License
-
-## Contributing
-
-Issues and Pull Requests are welcome!
