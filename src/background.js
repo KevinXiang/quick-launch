@@ -80,16 +80,26 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     const prompt = prompts[index];
 
     if (prompt) {
-      // Copy to clipboard
-      await copyToClipboard(prompt.content);
+      try {
+        // Copy to clipboard
+        await copyToClipboard(prompt.content, tab?.id);
 
-      // Show notification
-      chrome.notifications.create({
-        type: 'basic',
-        iconUrl: chrome.runtime.getURL('icons/icon48.png'),
-        title: 'Quick Launch',
-        message: `Copied: ${prompt.title || 'Prompt'}`
-      });
+        // Show notification
+        chrome.notifications.create({
+          type: 'basic',
+          iconUrl: chrome.runtime.getURL('icons/icon48.png'),
+          title: 'Quick Launch',
+          message: `Copied: ${prompt.title || 'Prompt'}`
+        });
+      } catch (error) {
+        console.error('Failed to copy prompt:', error);
+        chrome.notifications.create({
+          type: 'basic',
+          iconUrl: chrome.runtime.getURL('icons/icon48.png'),
+          title: 'Quick Launch',
+          message: 'Copy failed. Please reload extension and try again.'
+        });
+      }
     }
   }
 });
@@ -97,23 +107,70 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 /**
  * Copy to clipboard
  */
-async function copyToClipboard(text) {
-  // In Service Worker, need to use chrome.scripting API
-  // Or send message to content script
-  // Here use simpler method: use chrome.offscreen API
-  try {
-    // Create offscreen document (if not exists)
-    await chrome.offscreen.createDocument({
-      url: chrome.runtime.getURL('src/offscreen.html'),
-      reasons: [chrome.offscreen.Reason.CLIPBOARD],
-      justification: 'Need to access clipboard API to copy prompt content'
-    });
-  } catch (err) {
-    // Ignore error if already exists
+async function copyToClipboard(text, tabId) {
+  // Preferred: copy in current page context (more reliable across Chrome versions)
+  const copiedInTab = await copyToClipboardInTab(text, tabId);
+  if (copiedInTab) {
+    return;
   }
 
-  // Send message to offscreen document
-  await chrome.runtime.sendMessage({ action: 'copy', text: text });
+  // Fallback: offscreen document
+  await ensureOffscreenDocument();
+  const response = await chrome.runtime.sendMessage({ action: 'copy', text: text });
+  if (!response || response.success !== true) {
+    throw new Error(response?.error || 'Unknown copy error');
+  }
+}
+
+async function copyToClipboardInTab(text, tabId) {
+  if (!tabId) {
+    return false;
+  }
+
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId },
+      args: [text],
+      func: async (content) => {
+        try {
+          await navigator.clipboard.writeText(content);
+          return true;
+        } catch (err) {
+          const textArea = document.createElement('textarea');
+          textArea.value = content;
+          document.body.appendChild(textArea);
+          textArea.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(textArea);
+          return copied;
+        }
+      }
+    });
+
+    return Boolean(results && results[0] && results[0].result);
+  } catch (error) {
+    console.warn('Tab clipboard copy failed, fallback to offscreen:', error);
+    return false;
+  }
+}
+
+async function ensureOffscreenDocument() {
+  if (!chrome.offscreen || !chrome.offscreen.createDocument) {
+    throw new Error('Offscreen API is unavailable. Check manifest permissions.');
+  }
+
+  if (chrome.offscreen.hasDocument) {
+    const hasDocument = await chrome.offscreen.hasDocument();
+    if (hasDocument) {
+      return;
+    }
+  }
+
+  await chrome.offscreen.createDocument({
+    url: chrome.runtime.getURL('src/offscreen.html'),
+    reasons: [chrome.offscreen.Reason.CLIPBOARD],
+    justification: 'Need to access clipboard API to copy prompt content'
+  });
 }
 
 /**

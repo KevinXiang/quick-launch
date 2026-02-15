@@ -6,9 +6,12 @@
   "permissions": [
     "storage",
     "tabs",
+    "scripting",
     "contextMenus",
     "activeTab",
-    "notifications"
+    "notifications",
+    "offscreen",
+    "clipboardWrite"
   ],
   "background": {
     "service_worker": "src/background.js"
