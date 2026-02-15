@@ -124,8 +124,9 @@ function setupEventListeners() {
       return;
     }
 
-    // Open in configured order
-    for (const website of enabledWebsites) {
+    // Open in reverse order (last one first)
+    for (let i = enabledWebsites.length - 1; i >= 0; i--) {
+      const website = enabledWebsites[i];
       if (website.url) {
         try {
           const tab = await chrome.tabs.create({
