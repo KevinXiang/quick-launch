@@ -1,7 +1,8 @@
 // Data storage key constants
 const STORAGE_KEYS = {
   WEBSITES: 'quick_launch_websites',
-  PROMPTS: 'quick_launch_prompts'
+  PROMPTS: 'quick_launch_prompts',
+  SYNC: 'quick_launch_sync'
 };
 
 /**
@@ -91,6 +92,42 @@ async function saveAllData(data) {
 async function clearAllData() {
   return new Promise((resolve, reject) => {
     chrome.storage.local.clear(() => {
+      if (chrome.runtime.lastError) {
+        reject(chrome.runtime.lastError);
+      } else {
+        resolve();
+      }
+    });
+  });
+}
+
+/**
+ * Get sync settings
+ */
+async function getSyncSettings() {
+  return new Promise((resolve, reject) => {
+    chrome.storage.local.get([STORAGE_KEYS.SYNC], (result) => {
+      if (chrome.runtime.lastError) {
+        reject(chrome.runtime.lastError);
+      } else {
+        resolve(result[STORAGE_KEYS.SYNC] || {
+          githubToken: '',
+          gistId: '',
+          gistUrl: '',
+          lastSyncTime: null,
+          lastUploadTime: null
+        });
+      }
+    });
+  });
+}
+
+/**
+ * Save sync settings
+ */
+async function saveSyncSettings(settings) {
+  return new Promise((resolve, reject) => {
+    chrome.storage.local.set({ [STORAGE_KEYS.SYNC]: settings }, () => {
       if (chrome.runtime.lastError) {
         reject(chrome.runtime.lastError);
       } else {
