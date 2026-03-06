@@ -33,6 +33,13 @@ A Manifest V3 Chrome extension for quickly opening frequently used websites and 
 - All data is stored in `chrome.storage.local`
 - Data remains after browser refresh/restart
 
+### 6) Cloud Sync (GitHub Gist)
+- Save GitHub Personal Access Token in settings
+- Upload all data (websites + prompts) to GitHub Gist
+- Download data from Gist to local storage
+- Auto-creates new Gist on first upload
+- Supports using existing Gist by entering Gist ID
+
 ## Installation (Developer Mode)
 
 1. Open `chrome://extensions/`
@@ -61,6 +68,13 @@ A Manifest V3 Chrome extension for quickly opening frequently used websites and 
 ### Use Prompts
 - **Popup:** click the copy button on a prompt item
 - **Web page context menu:** `Quick Launch Prompts` → select a prompt to copy
+
+### Cloud Sync Setup
+1. Go to GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
+2. Generate new token with `gist` scope
+3. In Options page "Cloud Sync" section, paste the token and click "Save Token"
+4. Click "Upload to Cloud" to create/update your Gist
+5. On another device, enter the same token and Gist ID, then click "Download from Cloud"
 
 ### Import / Export
 - `Export Data`: download a backup JSON
