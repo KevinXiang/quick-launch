@@ -1,11 +1,14 @@
 // Currently editing data
 let currentEditingWebsite = null;
 let currentEditingPrompt = null;
+// Sync settings state
+let syncSettings = null;
 
 // Initialize page
 document.addEventListener('DOMContentLoaded', async () => {
   await loadWebsites();
   await loadPrompts();
+  await loadSyncSettings();
   setupEventListeners();
 });
 
@@ -95,6 +98,40 @@ function createPromptRow(prompt, index, total) {
 }
 
 /**
+ * Load sync settings from storage
+ */
+async function loadSyncSettings() {
+  try {
+    syncSettings = await getSyncSettings();
+    document.getElementById('githubToken').value = syncSettings.githubToken || '';
+    document.getElementById('gistId').value = syncSettings.gistId || '';
+  } catch (error) {
+    console.error('Failed to load sync settings:', error);
+  }
+}
+
+/**
+ * Show sync status message
+ */
+function showSyncStatus(type, message) {
+  const statusEl = document.getElementById('syncStatus');
+  statusEl.className = `sync-status show sync-${type}`;
+
+  const icon = type === 'loading' ? '⏳' : type === 'success' ? '✓' : '✗';
+  statusEl.innerHTML = `
+    <span class="status-icon">${icon}</span>
+    <span class="status-text">${escapeHtml(message)}</span>
+  `;
+
+  // Auto-hide success/error messages after 5 seconds
+  if (type !== 'loading') {
+    setTimeout(() => {
+      statusEl.classList.remove('show');
+    }, 5000);
+  }
+}
+
+/**
  * Setup event listeners
  */
 function setupEventListeners() {
@@ -151,6 +188,15 @@ function setupEventListeners() {
   });
 
   document.getElementById('importFile').addEventListener('change', importData);
+
+  // Save token button
+  document.getElementById('saveToken').addEventListener('click', handleSaveToken);
+
+  // Upload data button
+  document.getElementById('uploadData').addEventListener('click', handleUploadData);
+
+  // Download data button
+  document.getElementById('downloadData').addEventListener('click', handleDownloadData);
 
   // Form submit
   document.getElementById('websiteForm').addEventListener('submit', handleWebsiteSubmit);
@@ -356,4 +402,149 @@ function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
+}
+
+/**
+ * Handle save token button
+ */
+async function handleSaveToken() {
+  const token = document.getElementById('githubToken').value.trim();
+
+  if (!token) {
+    showSyncStatus('error', 'Please enter a GitHub Token');
+    return;
+  }
+
+  try {
+    showSyncStatus('loading', 'Verifying token...');
+
+    const isValid = await verifyToken(token);
+
+    if (!isValid) {
+      showSyncStatus('error', 'GitHub Token 无效，请重新输入');
+      return;
+    }
+
+    syncSettings.githubToken = token;
+    await saveSyncSettings(syncSettings);
+
+    showSyncStatus('success', 'Token saved successfully!');
+  } catch (error) {
+    console.error('Save token failed:', error);
+    showSyncStatus('error', `Failed to save token: ${error.message}`);
+  }
+}
+
+/**
+ * Handle upload data button
+ */
+async function handleUploadData() {
+  if (!syncSettings?.githubToken) {
+    showSyncStatus('error', 'Please save a GitHub Token first');
+    return;
+  }
+
+  try {
+    showSyncStatus('loading', 'Uploading to GitHub Gist...');
+
+    // Get all data
+    const data = await getAllData();
+
+    // Upload to gist
+    const gist = await uploadToGist(
+      syncSettings.githubToken,
+      syncSettings.gistId,
+      data
+    );
+
+    // Update sync settings
+    syncSettings.gistId = gist.id;
+    syncSettings.gistUrl = gist.html_url;
+    syncSettings.lastUploadTime = Date.now();
+    syncSettings.lastSyncTime = Date.now();
+    await saveSyncSettings(syncSettings);
+
+    // Update UI
+    document.getElementById('gistId').value = gist.id;
+
+    showSyncStatus('success', `Data uploaded! Gist: ${gist.html_url}`);
+  } catch (error) {
+    console.error('Upload failed:', error);
+
+    if (GistError.isAuthError(error)) {
+      showSyncStatus('error', 'GitHub Token 无效，请重新输入');
+      syncSettings.githubToken = '';
+      await saveSyncSettings(syncSettings);
+      document.getElementById('githubToken').value = '';
+    } else if (GistError.isForbiddenError(error)) {
+      showSyncStatus('error', 'Token 缺少 gist 权限');
+    } else {
+      showSyncStatus('error', `Upload failed: ${error.message}`);
+    }
+  }
+}
+
+/**
+ * Handle download data button
+ */
+async function handleDownloadData() {
+  if (!syncSettings?.githubToken) {
+    showSyncStatus('error', 'Please save a GitHub Token first');
+    return;
+  }
+
+  const gistId = document.getElementById('gistId').value.trim();
+
+  if (!gistId) {
+    showSyncStatus('error', 'No Gist ID found. Please upload data first, or enter an existing Gist ID');
+    return;
+  }
+
+  // Confirm before overwriting
+  if (!confirm('This will overwrite your local data. Continue?')) {
+    return;
+  }
+
+  try {
+    showSyncStatus('loading', 'Downloading from GitHub Gist...');
+
+    // Download from gist
+    const data = await downloadFromGist(syncSettings.githubToken, gistId);
+
+    // Validate data format
+    if (!data.websites || !data.prompts) {
+      throw new Error('云端数据格式错误');
+    }
+
+    // Save all data
+    await saveAllData(data);
+
+    // Update sync settings
+    syncSettings.gistId = gistId;
+    syncSettings.lastSyncTime = Date.now();
+    await saveSyncSettings(syncSettings);
+
+    // Refresh UI
+    await loadWebsites();
+    await loadPrompts();
+
+    showSyncStatus('success', `Data downloaded! ${data.websites.length} websites, ${data.prompts.length} prompts`);
+  } catch (error) {
+    console.error('Download failed:', error);
+
+    if (GistError.isAuthError(error)) {
+      showSyncStatus('error', 'GitHub Token 无效，请重新输入');
+      syncSettings.githubToken = '';
+      await saveSyncSettings(syncSettings);
+      document.getElementById('githubToken').value = '';
+    } else if (GistError.isNotFoundError(error)) {
+      showSyncStatus('error', 'Gist 不存在，请重新上传');
+      syncSettings.gistId = '';
+      syncSettings.gistUrl = '';
+      await saveSyncSettings(syncSettings);
+      document.getElementById('gistId').value = '';
+    } else {
+      showSyncStatus('error', `Download failed: ${error.message}`);
+    }
+  }
 }
