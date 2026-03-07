@@ -3,6 +3,8 @@ let currentEditingWebsite = null;
 let currentEditingPrompt = null;
 // Sync settings state
 let syncSettings = null;
+// Conflict resolution state
+let conflictResolutions = null;
 
 // Initialize page
 document.addEventListener('DOMContentLoaded', async () => {
@@ -129,6 +131,135 @@ function showSyncStatus(type, message) {
       statusEl.classList.remove('show');
     }, 5000);
   }
+}
+
+/**
+ * Show conflict resolution dialog
+ * @param {Object} conflicts - Conflicts object
+ * @returns {Promise<Object>} - Resolutions or {cancelled: true}
+ */
+function showConflictDialog(conflicts) {
+  return new Promise((resolve) => {
+    conflictResolutions = {
+      websites: {},
+      prompts: {},
+      cancelled: false
+    };
+
+    const modal = document.getElementById('conflictModal');
+    const listEl = document.getElementById('conflictList');
+    const summaryEl = document.getElementById('conflictSummary');
+    const applyBtn = modal.querySelector('.apply-btn');
+    const cancelBtn = modal.querySelector('.cancel-btn');
+
+    // Count total conflicts
+    const totalConflicts = (conflicts.websites?.length || 0) + (conflicts.prompts?.length || 0);
+    summaryEl.textContent = `Found ${totalConflicts} conflict${totalConflicts > 1 ? 's' : ''}. Please choose how to resolve each:`;
+
+    // Clear and populate conflict list
+    listEl.innerHTML = '';
+
+    // Add website conflicts
+    conflicts.websites.forEach((conflict, index) => {
+      const item = createConflictItem(conflict, 'website', `website-${index}`);
+      listEl.appendChild(item);
+    });
+
+    // Add prompt conflicts
+    conflicts.prompts.forEach((conflict, index) => {
+      const item = createConflictItem(conflict, 'prompt', `prompt-${index}`);
+      listEl.appendChild(item);
+    });
+
+    // Apply button handler
+    applyBtn.onclick = () => {
+      modal.style.display = 'none';
+      resolve(conflictResolutions);
+    };
+
+    // Cancel button handler
+    cancelBtn.onclick = () => {
+      modal.style.display = 'none';
+      resolve({ cancelled: true });
+    };
+
+    // Show modal
+    modal.style.display = 'block';
+  });
+}
+
+/**
+ * Create a conflict item element
+ * @param {Object} conflict - Conflict object
+ * @param {string} type - 'website' or 'prompt'
+ * @param {string} id - Unique ID for this conflict
+ * @returns {HTMLElement} - Conflict item element
+ */
+function createConflictItem(conflict, type, id) {
+  const item = document.createElement('div');
+  item.className = 'conflict-item';
+  item.dataset.conflictId = id;
+
+  const title = type === 'website' ? `Website: ${conflict.key}` : `Prompt: ${conflict.key}`;
+  item.innerHTML = `
+    <h3>${escapeHtml(title)}</h3>
+    <div class="conflict-versions">
+      <div class="version local" data-conflict="${id}" data-choice="local">
+        <h4>Local Version</h4>
+        <pre>${escapeHtml(JSON.stringify(conflict.local, null, 2))}</pre>
+        <button class="btn btn-primary choose-local">Use Local</button>
+      </div>
+      <div class="version cloud" data-conflict="${id}" data-choice="cloud">
+        <h4>Cloud Version</h4>
+        <pre>${escapeHtml(JSON.stringify(conflict.cloud, null, 2))}</pre>
+        <button class="btn btn-success choose-cloud">Use Cloud</button>
+      </div>
+    </div>
+  `;
+
+  // Add click handlers
+  const localBtn = item.querySelector('.choose-local');
+  const cloudBtn = item.querySelector('.choose-cloud');
+
+  localBtn.addEventListener('click', () => selectConflictResolution(id, type, 'local', item));
+  cloudBtn.addEventListener('click', () => selectConflictResolution(id, type, 'cloud', item));
+
+  return item;
+}
+
+/**
+ * Handle conflict resolution selection
+ * @param {string} id - Conflict ID
+ * @param {string} type - 'website' or 'prompt'
+ * @param {string} choice - 'local' or 'cloud'
+ * @param {HTMLElement} item - Conflict item element
+ */
+function selectConflictResolution(id, type, choice, item) {
+  // Store resolution
+  if (type === 'website') {
+    conflictResolutions.websites[id] = choice;
+  } else {
+    conflictResolutions.prompts[id] = choice;
+  }
+
+  // Update UI
+  const versions = item.querySelectorAll('.version');
+  versions.forEach(v => v.classList.remove('selected'));
+  item.querySelector(`.version.${choice}`).classList.add('selected');
+
+  // Check if all conflicts resolved
+  checkAllConflictsResolved();
+}
+
+/**
+ * Check if all conflicts have resolutions and enable apply button
+ */
+function checkAllConflictsResolved() {
+  const totalConflicts = document.querySelectorAll('.conflict-item').length;
+  const resolvedCount = document.querySelectorAll('.version.selected').length;
+  const applyBtn = document.querySelector('.conflict-actions .apply-btn');
+
+  applyBtn.disabled = totalConflicts !== resolvedCount;
 }
 
 /**
