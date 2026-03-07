@@ -698,7 +698,7 @@ async function handleSaveToken() {
 }
 
 /**
- * Handle upload data button
+ * Handle upload data button with preview
  */
 async function handleUploadData() {
   if (!syncSettings?.githubToken) {
@@ -707,16 +707,56 @@ async function handleUploadData() {
   }
 
   try {
+    // Get all local data
+    const localData = await getAllData();
+
+    // Fetch cloud data for comparison if Gist exists
+    let previewData = null;
+
+    if (syncSettings.gistId) {
+      showSyncStatus('loading', 'Comparing with cloud data...');
+
+      try {
+        const cloudData = await downloadFromGist(syncSettings.githubToken, syncSettings.gistId);
+
+        if (cloudData.websites && cloudData.prompts) {
+          previewData = compareForUpload(localData, cloudData);
+        }
+      } catch (error) {
+        // If fetch fails, show as first upload
+        console.warn('Could not fetch cloud data for preview:', error);
+        previewData = null;
+      }
+    }
+
+    // Create preview for first upload
+    if (!previewData) {
+      previewData = {
+        websites: { add: localData.websites || [], modify: [], remove: [] },
+        prompts: { add: localData.prompts || [], modify: [], remove: [] },
+        summary: {
+          add: (localData.websites?.length || 0) + (localData.prompts?.length || 0),
+          modify: 0,
+          remove: 0
+        }
+      };
+    }
+
+    // Show preview dialog
+    const confirmed = await showUploadPreview(previewData);
+
+    if (!confirmed) {
+      showSyncStatus('error', 'Upload cancelled');
+      return;
+    }
+
+    // Perform upload
     showSyncStatus('loading', 'Uploading to GitHub Gist...');
 
-    // Get all data
-    const data = await getAllData();
-
-    // Upload to gist
     const gist = await uploadToGist(
       syncSettings.githubToken,
       syncSettings.gistId,
-      data
+      localData
     );
 
     // Update sync settings
