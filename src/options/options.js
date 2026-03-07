@@ -838,40 +838,41 @@ async function handleDownloadData() {
  */
 function applyResolutions(merged, conflicts, resolutions) {
   // Apply website resolutions
-  conflicts.websites.forEach((conflict, index) => {
-    const id = `website-${index}`;
-    const choice = resolutions.websites[id];
+  if (conflicts.websites && resolutions.websites) {
+    conflicts.websites.forEach((conflict, index) => {
+      const id = `website-${index}`;
+      const choice = resolutions.websites[id];
 
-    if (choice === 'local') {
-      // Find and replace with local version
-      const idx = merged.websites.findIndex(w => w.url === conflict.key);
-      if (idx !== -1) {
-        merged.websites[idx] = conflict.local;
+      if (choice === 'local') {
+        // Find and replace with local version
+        const idx = merged.websites.findIndex(w => w.url === conflict.key);
+        if (idx !== -1) {
+          merged.websites[idx] = conflict.local;
+        }
+      } else if (choice === 'cloud') {
+        // Cloud version is already in merged data as placeholder, do nothing
+      } else {
+        console.warn(`Unexpected choice for ${id}:`, choice);
       }
-    } else if (choice === 'cloud') {
-      // Already using cloud version (from merge), do nothing
-      const idx = merged.websites.findIndex(w => w.url === conflict.key);
-      if (idx !== -1) {
-        merged.websites[idx] = conflict.cloud;
-      }
-    }
-  });
+    });
+  }
 
   // Apply prompt resolutions
-  conflicts.prompts.forEach((conflict, index) => {
-    const id = `prompt-${index}`;
-    const choice = resolutions.prompts[id];
+  if (conflicts.prompts && resolutions.prompts) {
+    conflicts.prompts.forEach((conflict, index) => {
+      const id = `prompt-${index}`;
+      const choice = resolutions.prompts[id];
 
-    if (choice === 'local') {
-      const idx = merged.prompts.findIndex(p => p.title === conflict.key);
-      if (idx !== -1) {
-        merged.prompts[idx] = conflict.local;
+      if (choice === 'local') {
+        const idx = merged.prompts.findIndex(p => p.title === conflict.key);
+        if (idx !== -1) {
+          merged.prompts[idx] = conflict.local;
+        }
+      } else if (choice === 'cloud') {
+        // Cloud version is already in merged data as placeholder, do nothing
+      } else {
+        console.warn(`Unexpected choice for ${id}:`, choice);
       }
-    } else if (choice === 'cloud') {
-      const idx = merged.prompts.findIndex(p => p.title === conflict.key);
-      if (idx !== -1) {
-        merged.prompts[idx] = conflict.cloud;
-      }
-    }
-  });
+    });
+  }
 }

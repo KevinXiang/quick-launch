@@ -72,6 +72,8 @@ function mergeData(localData, cloudData) {
         local: local,
         cloud: cloud
       });
+      // Add cloud version as placeholder to merged (will be replaced by user's choice)
+      merged.websites.push(cloud);
     }
   }
 
@@ -95,6 +97,8 @@ function mergeData(localData, cloudData) {
         local: local,
         cloud: cloud
       });
+      // Add cloud version as placeholder to merged (will be replaced by user's choice)
+      merged.prompts.push(cloud);
     }
   }
 
