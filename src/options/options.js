@@ -747,7 +747,7 @@ async function handleUploadData() {
 }
 
 /**
- * Handle download data button
+ * Handle download data button with smart merge
  */
 async function handleDownloadData() {
   if (!syncSettings?.githubToken) {
@@ -762,24 +762,38 @@ async function handleDownloadData() {
     return;
   }
 
-  // Confirm before overwriting
-  if (!confirm('This will overwrite your local data. Continue?')) {
-    return;
-  }
-
   try {
     showSyncStatus('loading', 'Downloading from GitHub Gist...');
 
     // Download from gist
-    const data = await downloadFromGist(syncSettings.githubToken, gistId);
+    const cloudData = await downloadFromGist(syncSettings.githubToken, gistId);
 
     // Validate data format
-    if (!data.websites || !data.prompts) {
+    if (!cloudData.websites || !cloudData.prompts) {
       throw new Error('云端数据格式错误');
     }
 
-    // Save all data
-    await saveAllData(data);
+    // Get local data
+    const localData = await getAllData();
+
+    // Perform merge
+    const { merged, conflicts } = mergeData(localData, cloudData);
+
+    // Show conflict dialog if needed
+    if (hasConflicts(conflicts)) {
+      const resolutions = await showConflictDialog(conflicts);
+
+      if (resolutions.cancelled) {
+        showSyncStatus('error', 'Sync cancelled');
+        return;
+      }
+
+      // Apply resolutions
+      applyResolutions(merged, conflicts, resolutions);
+    }
+
+    // Save merged data
+    await saveAllData(merged);
 
     // Update sync settings
     syncSettings.gistId = gistId;
@@ -790,7 +804,12 @@ async function handleDownloadData() {
     await loadWebsites();
     await loadPrompts();
 
-    showSyncStatus('success', `Data downloaded! ${data.websites.length} websites, ${data.prompts.length} prompts`);
+    const conflictCount = (conflicts.websites?.length || 0) + (conflicts.prompts?.length || 0);
+    const message = conflictCount > 0
+      ? `Sync complete! Resolved ${conflictCount} conflict${conflictCount > 1 ? 's' : ''}`
+      : `Sync complete! ${merged.websites.length} websites, ${merged.prompts.length} prompts`;
+
+    showSyncStatus('success', message);
   } catch (error) {
     console.error('Download failed:', error);
 
@@ -809,4 +828,50 @@ async function handleDownloadData() {
       showSyncStatus('error', `Download failed: ${error.message}`);
     }
   }
+}
+
+/**
+ * Apply conflict resolutions to merged data
+ * @param {Object} merged - Merged data
+ * @param {Object} conflicts - Conflicts object
+ * @param {Object} resolutions - User's resolutions
+ */
+function applyResolutions(merged, conflicts, resolutions) {
+  // Apply website resolutions
+  conflicts.websites.forEach((conflict, index) => {
+    const id = `website-${index}`;
+    const choice = resolutions.websites[id];
+
+    if (choice === 'local') {
+      // Find and replace with local version
+      const idx = merged.websites.findIndex(w => w.url === conflict.key);
+      if (idx !== -1) {
+        merged.websites[idx] = conflict.local;
+      }
+    } else if (choice === 'cloud') {
+      // Already using cloud version (from merge), do nothing
+      const idx = merged.websites.findIndex(w => w.url === conflict.key);
+      if (idx !== -1) {
+        merged.websites[idx] = conflict.cloud;
+      }
+    }
+  });
+
+  // Apply prompt resolutions
+  conflicts.prompts.forEach((conflict, index) => {
+    const id = `prompt-${index}`;
+    const choice = resolutions.prompts[id];
+
+    if (choice === 'local') {
+      const idx = merged.prompts.findIndex(p => p.title === conflict.key);
+      if (idx !== -1) {
+        merged.prompts[idx] = conflict.local;
+      }
+    } else if (choice === 'cloud') {
+      const idx = merged.prompts.findIndex(p => p.title === conflict.key);
+      if (idx !== -1) {
+        merged.prompts[idx] = conflict.cloud;
+      }
+    }
+  });
 }
