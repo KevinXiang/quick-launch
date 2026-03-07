@@ -884,8 +884,8 @@ function applyResolutions(merged, conflicts, resolutions) {
       const choice = resolutions.websites[id];
 
       if (choice === 'local') {
-        // Find and replace with local version
-        const idx = merged.websites.findIndex(w => w.url === conflict.key);
+        // Find and replace with local version (websites are keyed by name)
+        const idx = merged.websites.findIndex(w => w.name === conflict.key);
         if (idx !== -1) {
           merged.websites[idx] = conflict.local;
         }

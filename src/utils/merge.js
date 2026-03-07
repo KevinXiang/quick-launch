@@ -48,13 +48,13 @@ function mergeData(localData, cloudData) {
   const merged = { websites: [], prompts: [] };
   const conflicts = { websites: [], prompts: [] };
 
-  // Merge websites by URL
-  const localWebsitesByUrl = keyBy(localData.websites || [], 'url');
-  const cloudWebsitesByUrl = keyBy(cloudData.websites || [], 'url');
+  // Merge websites by name (name is the unique identifier)
+  const localWebsitesByName = keyBy(localData.websites || [], 'name');
+  const cloudWebsitesByName = keyBy(cloudData.websites || [], 'name');
 
-  for (const url of unionKeys(localWebsitesByUrl, cloudWebsitesByUrl)) {
-    const local = localWebsitesByUrl[url];
-    const cloud = cloudWebsitesByUrl[url];
+  for (const name of unionKeys(localWebsitesByName, cloudWebsitesByName)) {
+    const local = localWebsitesByName[name];
+    const cloud = cloudWebsitesByName[name];
 
     if (!local) {
       // Cloud only - add from cloud
@@ -68,7 +68,7 @@ function mergeData(localData, cloudData) {
     } else {
       // Conflict - both exist but different
       conflicts.websites.push({
-        key: url,
+        key: name,
         local: local,
         cloud: cloud
       });
@@ -136,13 +136,13 @@ function compareForUpload(localData, cloudData) {
     return result;
   }
 
-  // Compare websites
-  const localWebsitesByUrl = keyBy(localData.websites || [], 'url');
-  const cloudWebsitesByUrl = keyBy(cloudData.websites || [], 'url');
+  // Compare websites by name (name is the unique identifier)
+  const localWebsitesByName = keyBy(localData.websites || [], 'name');
+  const cloudWebsitesByName = keyBy(cloudData.websites || [], 'name');
 
-  for (const url of unionKeys(localWebsitesByUrl, cloudWebsitesByUrl)) {
-    const local = localWebsitesByUrl[url];
-    const cloud = cloudWebsitesByUrl[url];
+  for (const name of unionKeys(localWebsitesByName, cloudWebsitesByName)) {
+    const local = localWebsitesByName[name];
+    const cloud = cloudWebsitesByName[name];
 
     if (!local) {
       result.websites.remove.push(cloud);
