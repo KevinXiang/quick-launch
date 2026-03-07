@@ -292,6 +292,18 @@ function showUploadPreview(previewData) {
     // Build changes HTML
     let html = '';
 
+    // Check if there are conflicts (modify items)
+    const hasConflicts = previewData.websites.modify.length > 0 ||
+                        previewData.prompts.modify.length > 0;
+
+    // Add conflict warning if needed
+    if (hasConflicts) {
+      html += '<div class="conflict-warning" style="background: #fff3cd; padding: 12px; border-radius: 4px; margin-bottom: 16px; border-left: 4px solid #ffc107;">';
+      html += '<strong>⚠️ Conflicts Detected:</strong> Some items exist in both local and cloud with different content.';
+      html += ' Review below and choose how to handle.';
+      html += '</div>';
+    }
+
     // Websites
     if (previewData.websites.add.length > 0 ||
         previewData.websites.modify.length > 0 ||
@@ -303,8 +315,13 @@ function showUploadPreview(previewData) {
         html += `<li class="add">+ Add: ${escapeHtml(item.name || item.url)}</li>`;
       });
 
+      // Show detailed conflict information for modify items
       previewData.websites.modify.forEach(({local, cloud}) => {
-        html += `<li class="modify">~ Modify: ${escapeHtml(local.url)} (name changed from "${escapeHtml(cloud.name)}" to "${escapeHtml(local.name)}")</li>`;
+        html += `<li class="modify">~ Conflict: <strong>${escapeHtml(local.name)}</strong></li>`;
+        html += `<li class="modify-details" style="margin-left: 20px; font-size: 13px; color: #666;">`;
+        html += `📍 Local: ${escapeHtml(local.url)}<br>`;
+        html += `☁️ Cloud: ${escapeHtml(cloud.url)}`;
+        html += `</li>`;
       });
 
       previewData.websites.remove.forEach(item => {
@@ -325,8 +342,15 @@ function showUploadPreview(previewData) {
         html += `<li class="add">+ Add: ${escapeHtml(item.title)}</li>`;
       });
 
+      // Show detailed conflict information for modify items
       previewData.prompts.modify.forEach(({local, cloud}) => {
-        html += `<li class="modify">~ Modify: ${escapeHtml(local.title)}</li>`;
+        html += `<li class="modify">~ Conflict: <strong>${escapeHtml(local.title)}</strong></li>`;
+        html += `<li class="modify-details" style="margin-left: 20px; font-size: 13px; color: #666;">`;
+        const localPreview = local.content ? local.content.substring(0, 50) + (local.content.length > 50 ? '...' : '') : '(empty)';
+        const cloudPreview = cloud.content ? cloud.content.substring(0, 50) + (cloud.content.length > 50 ? '...' : '') : '(empty)';
+        html += `📍 Local: ${escapeHtml(localPreview)}<br>`;
+        html += `☁️ Cloud: ${escapeHtml(cloudPreview)}`;
+        html += `</li>`;
       });
 
       previewData.prompts.remove.forEach(item => {
@@ -338,24 +362,69 @@ function showUploadPreview(previewData) {
 
     // Summary
     const { add, modify, remove } = previewData.summary;
-    summaryEl.textContent = `Total: ${add} addition${add !== 1 ? 's' : ''}, ${modify} modification${modify !== 1 ? 's' : ''}, ${remove} removal${remove !== 1 ? 's' : ''}`;
+    summaryEl.textContent = `Total: ${add} addition${add !== 1 ? 's' : ''}, ${modify} conflict${modify !== 1 ? 's' : ''}, ${remove} removal${remove !== 1 ? 's' : ''}`;
 
     changesEl.innerHTML = html || '<p>No changes to preview</p>';
 
-    // Confirm button handler
-    confirmBtn.onclick = (e) => {
-      e.stopPropagation();
-      modal.style.display = 'none';
-      uploadPreviewResolve = null;
-      resolve(true);
-    };
+    // Add conflict resolution options if conflicts exist
+    const actionsDiv = modal.querySelector('.preview-actions');
+    const existingButtons = actionsDiv.querySelectorAll('button');
+    existingButtons.forEach(btn => btn.remove());
+
+    if (hasConflicts) {
+      // Create option buttons for conflicts
+      const optionsHtml = `
+        <div style="margin-bottom: 12px; padding: 12px; background: #f8f9fa; border-radius: 4px;">
+          <div style="font-weight: 600; margin-bottom: 8px;">How to handle conflicts?</div>
+          <label style="display: block; margin: 6px 0;">
+            <input type="radio" name="conflictAction" value="overwrite" checked>
+            <strong>Overwrite Cloud</strong> - Replace cloud versions with local (use local)
+          </label>
+          <label style="display: block; margin: 6px 0;">
+            <input type="radio" name="conflictAction" value="skip">
+            <strong>Skip Conflicts</strong> - Only upload additions and removals
+          </label>
+        </div>
+      `;
+      actionsDiv.insertAdjacentHTML('beforebegin', optionsHtml);
+    }
+
+    // Recreate buttons
+    const cancelButton = document.createElement('button');
+    cancelButton.className = 'btn btn-secondary cancel-btn';
+    cancelButton.textContent = 'Cancel';
+
+    const confirmButton = document.createElement('button');
+    confirmButton.className = 'btn btn-success confirm-btn';
+    confirmButton.textContent = hasConflicts ? 'Upload to Cloud' : 'Upload to Cloud';
+
+    actionsDiv.appendChild(cancelButton);
+    actionsDiv.appendChild(confirmButton);
 
     // Cancel button handler
-    cancelBtn.onclick = (e) => {
+    cancelButton.onclick = (e) => {
       e.stopPropagation();
       modal.style.display = 'none';
       uploadPreviewResolve = null;
-      resolve(false);
+      resolve({ cancelled: true });
+    };
+
+    // Confirm button handler
+    confirmButton.onclick = (e) => {
+      e.stopPropagation();
+      modal.style.display = 'none';
+      uploadPreviewResolve = null;
+
+      // Get conflict action choice
+      let conflictAction = 'overwrite';
+      if (hasConflicts) {
+        const selected = document.querySelector('input[name="conflictAction"]:checked');
+        if (selected) {
+          conflictAction = selected.value;
+        }
+      }
+
+      resolve({ confirmed: true, conflictAction });
     };
 
     // Show modal
@@ -743,11 +812,65 @@ async function handleUploadData() {
     }
 
     // Show preview dialog
-    const confirmed = await showUploadPreview(previewData);
+    const result = await showUploadPreview(previewData);
 
-    if (!confirmed) {
+    if (result.cancelled || !result.confirmed) {
       showSyncStatus('error', 'Upload cancelled');
       return;
+    }
+
+    // Prepare data to upload
+    let dataToUpload = localData;
+
+    // If user chose to skip conflicts, we need to merge local with cloud
+    // keeping cloud versions for conflicts, local for additions
+    if (result.conflictAction === 'skip' && syncSettings.gistId) {
+      showSyncStatus('loading', 'Preparing data (skipping conflicts)...');
+
+      try {
+        const cloudData = await downloadFromGist(syncSettings.githubToken, syncSettings.gistId);
+
+        if (cloudData.websites && cloudData.prompts) {
+          // Create merged data keeping cloud for conflicts, local for new items
+          const mergedData = {
+            websites: [...localData.websites || []],
+            prompts: [...localData.prompts || []]
+          };
+
+          // Keep cloud versions for conflicting websites (same name, different content)
+          const cloudWebsitesByName = keyBy(cloudData.websites || [], 'name');
+          const localWebsitesByName = keyBy(localData.websites || [], 'name');
+
+          for (const name of Object.keys(cloudWebsitesByName)) {
+            if (localWebsitesByName[name]) {
+              // Conflict exists - keep cloud version
+              const idx = mergedData.websites.findIndex(w => w.name === name);
+              if (idx !== -1) {
+                mergedData.websites[idx] = cloudWebsitesByName[name];
+              }
+            }
+          }
+
+          // Keep cloud versions for conflicting prompts (same title, different content)
+          const cloudPromptsByTitle = keyBy(cloudData.prompts || [], 'title');
+          const localPromptsByTitle = keyBy(localData.prompts || [], 'title');
+
+          for (const title of Object.keys(cloudPromptsByTitle)) {
+            if (localPromptsByTitle[title]) {
+              // Conflict exists - keep cloud version
+              const idx = mergedData.prompts.findIndex(p => p.title === title);
+              if (idx !== -1) {
+                mergedData.prompts[idx] = cloudPromptsByTitle[title];
+              }
+            }
+          }
+
+          dataToUpload = mergedData;
+        }
+      } catch (error) {
+        console.warn('Failed to fetch cloud data for conflict skipping:', error);
+        // Fall back to uploading local data
+      }
     }
 
     // Perform upload
@@ -756,7 +879,7 @@ async function handleUploadData() {
     const gist = await uploadToGist(
       syncSettings.githubToken,
       syncSettings.gistId,
-      localData
+      dataToUpload
     );
 
     // Update sync settings

@@ -565,3 +565,27 @@ h1 {
   gap: 10px;
   margin-top: 20px;
 }
+
+/* Conflict details styling */
+.modify-details {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  background-color: #f8f9fa;
+  padding: 8px 12px;
+  border-radius: 3px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.conflict-warning {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Radio button styling for conflict options */
+input[type="radio"] {
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+input[type="radio"] + span {
+  cursor: pointer;
+}
