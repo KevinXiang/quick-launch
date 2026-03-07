@@ -7,6 +7,8 @@ let syncSettings = null;
 let conflictResolutions = null;
 // Conflict dialog resolve function for proper cleanup
 let conflictDialogResolve = null;
+// Upload preview resolve function for proper cleanup
+let uploadPreviewResolve = null;
 
 // Initialize page
 document.addEventListener('DOMContentLoaded', async () => {
@@ -272,6 +274,96 @@ function checkAllConflictsResolved() {
 }
 
 /**
+ * Show upload preview dialog
+ * @param {Object} previewData - Preview data from compareForUpload
+ * @returns {Promise<boolean>} - True if user confirms upload
+ */
+function showUploadPreview(previewData) {
+  return new Promise((resolve) => {
+    // Store resolve function for cleanup handlers
+    uploadPreviewResolve = resolve;
+
+    const modal = document.getElementById('uploadPreviewModal');
+    const changesEl = document.getElementById('previewChanges');
+    const summaryEl = document.getElementById('previewSummary');
+    const confirmBtn = modal.querySelector('.confirm-btn');
+    const cancelBtn = modal.querySelector('.cancel-btn');
+
+    // Build changes HTML
+    let html = '';
+
+    // Websites
+    if (previewData.websites.add.length > 0 ||
+        previewData.websites.modify.length > 0 ||
+        previewData.websites.remove.length > 0) {
+
+      html += '<h3>Websites</h3><ul>';
+
+      previewData.websites.add.forEach(item => {
+        html += `<li class="add">+ Add: ${escapeHtml(item.name || item.url)}</li>`;
+      });
+
+      previewData.websites.modify.forEach(({local, cloud}) => {
+        html += `<li class="modify">~ Modify: ${escapeHtml(local.url)} (name changed from "${escapeHtml(cloud.name)}" to "${escapeHtml(local.name)}")</li>`;
+      });
+
+      previewData.websites.remove.forEach(item => {
+        html += `<li class="delete">- Remove: ${escapeHtml(item.name || item.url)}</li>`;
+      });
+
+      html += '</ul>';
+    }
+
+    // Prompts
+    if (previewData.prompts.add.length > 0 ||
+        previewData.prompts.modify.length > 0 ||
+        previewData.prompts.remove.length > 0) {
+
+      html += '<h3>Prompts</h3><ul>';
+
+      previewData.prompts.add.forEach(item => {
+        html += `<li class="add">+ Add: ${escapeHtml(item.title)}</li>`;
+      });
+
+      previewData.prompts.modify.forEach(({local, cloud}) => {
+        html += `<li class="modify">~ Modify: ${escapeHtml(local.title)}</li>`;
+      });
+
+      previewData.prompts.remove.forEach(item => {
+        html += `<li class="delete">- Remove: ${escapeHtml(item.title)}</li>`;
+      });
+
+      html += '</ul>';
+    }
+
+    // Summary
+    const { add, modify, remove } = previewData.summary;
+    summaryEl.textContent = `Total: ${add} addition${add !== 1 ? 's' : ''}, ${modify} modification${modify !== 1 ? 's' : ''}, ${remove} removal${remove !== 1 ? 's' : ''}`;
+
+    changesEl.innerHTML = html || '<p>No changes to preview</p>';
+
+    // Confirm button handler
+    confirmBtn.onclick = (e) => {
+      e.stopPropagation();
+      modal.style.display = 'none';
+      uploadPreviewResolve = null;
+      resolve(true);
+    };
+
+    // Cancel button handler
+    cancelBtn.onclick = (e) => {
+      e.stopPropagation();
+      modal.style.display = 'none';
+      uploadPreviewResolve = null;
+      resolve(false);
+    };
+
+    // Show modal
+    modal.style.display = 'block';
+  });
+}
+
+/**
  * Setup event listeners
  */
 function setupEventListeners() {
@@ -354,13 +446,21 @@ function setupEventListeners() {
         conflictDialogResolve({ cancelled: true });
         conflictDialogResolve = null;
       }
+
+      // Handle upload preview modal close
+      if (modalId === 'uploadPreviewModal' && uploadPreviewResolve) {
+        uploadPreviewResolve(false);
+        uploadPreviewResolve = null;
+      }
     });
   });
 
-  // Cancel button (skip conflict modal - has its own handler)
+  // Cancel button (skip conflict and upload preview modals - they have their own handlers)
   document.querySelectorAll('.cancel-btn').forEach(btn => {
     // Skip conflict modal cancel button - it has its own handler
     if (btn.closest('#conflictModal')) return;
+    // Skip upload preview modal cancel button - it has its own handler
+    if (btn.closest('#uploadPreviewModal')) return;
 
     btn.addEventListener('click', (e) => {
       e.target.closest('.modal').style.display = 'none';
@@ -380,6 +480,12 @@ function setupEventListeners() {
       if (e.target.id === 'conflictModal' && conflictDialogResolve) {
         conflictDialogResolve({ cancelled: true });
         conflictDialogResolve = null;
+      }
+
+      // Handle upload preview modal close
+      if (e.target.id === 'uploadPreviewModal' && uploadPreviewResolve) {
+        uploadPreviewResolve(false);
+        uploadPreviewResolve = null;
       }
     }
   });
