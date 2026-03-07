@@ -90,6 +90,24 @@
     </section>
   </div>
 
+  <!-- Conflict Resolution Modal -->
+  <div id="conflictModal" class="modal">
+    <div class="modal-content conflict-dialog">
+      <span class="close" data-target="conflictModal">&times;</span>
+      <h2>Resolve Sync Conflicts</h2>
+      <p id="conflictSummary">Found N conflicts. Please choose how to resolve each:</p>
+
+      <div class="conflict-list" id="conflictList">
+        <!-- Dynamically populated -->
+      </div>
+
+      <div class="conflict-actions">
+        <button class="btn btn-secondary cancel-btn">Cancel Sync</button>
+        <button class="btn btn-primary apply-btn" disabled>Apply Resolutions</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Website Edit Modal -->
   <div id="websiteModal" class="modal">
     <div class="modal-content">
