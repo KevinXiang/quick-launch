@@ -5,6 +5,8 @@ let currentEditingPrompt = null;
 let syncSettings = null;
 // Conflict resolution state
 let conflictResolutions = null;
+// Conflict dialog resolve function for proper cleanup
+let conflictDialogResolve = null;
 
 // Initialize page
 document.addEventListener('DOMContentLoaded', async () => {
@@ -140,6 +142,9 @@ function showSyncStatus(type, message) {
  */
 function showConflictDialog(conflicts) {
   return new Promise((resolve) => {
+    // Store resolve function for cleanup handlers
+    conflictDialogResolve = resolve;
+
     conflictResolutions = {
       websites: {},
       prompts: {},
@@ -159,27 +164,31 @@ function showConflictDialog(conflicts) {
     // Clear and populate conflict list
     listEl.innerHTML = '';
 
-    // Add website conflicts
-    conflicts.websites.forEach((conflict, index) => {
+    // Add website conflicts (with null check)
+    (conflicts.websites || []).forEach((conflict, index) => {
       const item = createConflictItem(conflict, 'website', `website-${index}`);
       listEl.appendChild(item);
     });
 
-    // Add prompt conflicts
-    conflicts.prompts.forEach((conflict, index) => {
+    // Add prompt conflicts (with null check)
+    (conflicts.prompts || []).forEach((conflict, index) => {
       const item = createConflictItem(conflict, 'prompt', `prompt-${index}`);
       listEl.appendChild(item);
     });
 
     // Apply button handler
-    applyBtn.onclick = () => {
+    applyBtn.onclick = (e) => {
+      e.stopPropagation();
       modal.style.display = 'none';
+      conflictDialogResolve = null;
       resolve(conflictResolutions);
     };
 
     // Cancel button handler
-    cancelBtn.onclick = () => {
+    cancelBtn.onclick = (e) => {
+      e.stopPropagation();
       modal.style.display = 'none';
+      conflictDialogResolve = null;
       resolve({ cancelled: true });
     };
 
@@ -337,12 +346,22 @@ function setupEventListeners() {
   document.querySelectorAll('.close').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const modalId = e.target.dataset.target;
-      document.getElementById(modalId).style.display = 'none';
+      const modal = document.getElementById(modalId);
+      modal.style.display = 'none';
+
+      // Handle conflict modal close
+      if (modalId === 'conflictModal' && conflictDialogResolve) {
+        conflictDialogResolve({ cancelled: true });
+        conflictDialogResolve = null;
+      }
     });
   });
 
-  // Cancel button
+  // Cancel button (skip conflict modal - has its own handler)
   document.querySelectorAll('.cancel-btn').forEach(btn => {
+    // Skip conflict modal cancel button - it has its own handler
+    if (btn.closest('#conflictModal')) return;
+
     btn.addEventListener('click', (e) => {
       e.target.closest('.modal').style.display = 'none';
     });
@@ -356,6 +375,12 @@ function setupEventListeners() {
   window.addEventListener('click', (e) => {
     if (e.target.classList.contains('modal')) {
       e.target.style.display = 'none';
+
+      // Handle conflict modal close
+      if (e.target.id === 'conflictModal' && conflictDialogResolve) {
+        conflictDialogResolve({ cancelled: true });
+        conflictDialogResolve = null;
+      }
     }
   });
 }
