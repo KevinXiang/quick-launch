@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Quick Launch",
-  "version": "1.0.0",
-  "description": "Quickly launch frequently used websites and manage AI prompts",
+  "version": "2.0.0",
+  "description": "Quickly launch frequently used websites and manage AI prompts with smart cloud sync",
   "permissions": [
     "storage",
     "tabs",
