@@ -1,106 +1,106 @@
-# Quick Launch Chrome Extension
+# Quick Launch Chrome 扩展
 
-A Manifest V3 Chrome extension for quickly opening frequently used websites and managing AI prompts with intelligent cloud sync.
+一个 Manifest V3 Chrome 扩展，用于快速打开常用网站和管理 AI 提示词，支持智能云端同步。
 
-## Current Features
+## 当前功能
 
-### 1) Website Management and Quick Launch
-- Add, edit, and delete websites on the Options page
-- Enable/disable each website
-- Custom ordering with move up/down controls
-- Launch all enabled websites from both Options and Popup pages
-- Newly opened tabs are automatically pinned
-- Launch-all order is **reverse order** (last item opens first)
+### 1) 网站管理和快速启动
+- 在选项页面添加、编辑和删除网站
+- 启用/禁用每个网站
+- 通过上/下控件自定义排序
+- 从选项页面和弹窗页面一键启动所有启用的网站
+- 新打开的标签页会自动固定
+- 批量启动顺序为**倒序**（最后一项最先打开）
 
-### 2) Prompt Management
-- Add, edit, and delete prompts on the Options page
-- Custom prompt ordering with move up/down controls
-- One-click prompt copy in the Popup page
-- `Quick Launch Prompts` context menu follows the current prompt order
+### 2) 提示词管理
+- 在选项页面添加、编辑和删除提示词
+- 通过上/下控件自定义提示词排序
+- 在弹窗页面一键复制提示词
+- `Quick Launch Prompts` 右键菜单遵循当前提示词顺序
 
-### 3) Enhanced Context-Menu Copy
-- Service Worker handles context-menu click events
-- Primary copy path: current tab context
-- Fallback copy path: Offscreen Document
-- Success/failure feedback via notifications
+### 3) 增强的右键菜单复制
+- Service Worker 处理右键菜单点击事件
+- 主复制路径：当前标签页上下文
+- 备用复制路径：Offscreen Document
+- 通过通知显示成功/失败反馈
 
-### 4) Data Import and Export
-- Export all settings as a JSON backup file
-- Import JSON and overwrite existing data
-- Auto-refresh website and prompt lists after import
+### 4) 数据导入和导出
+- 将所有设置导出为 JSON 备份文件
+- 导入 JSON 并覆盖现有数据
+- 导入后自动刷新网站和提示词列表
 
-### 5) Data Persistence
-- All data is stored in `chrome.storage.local`
-- Data remains after browser refresh/restart
+### 5) 数据持久化
+- 所有数据存储在 `chrome.storage.local`
+- 浏览器刷新/重启后数据保持不变
 
-### 6) Cloud Sync with Smart Conflict Resolution (GitHub Gist)
-- Save GitHub Personal Access Token in settings
-- **Intelligent Merge**: Automatically merges non-conflicting data
-- **Conflict Resolution**: Interactive dialog when conflicts are detected
-  - Download: Choose between local and cloud versions for each conflict
-  - Upload: Preview changes and choose to overwrite or skip conflicts
-- Upload/download preview shows exactly what will change
-- Supports using existing Gist by entering Gist ID
-- First upload creates new Gist automatically
+### 6) 智能云端同步（GitHub Gist）
+- 在设置中保存 GitHub Personal Access Token
+- **智能合并**：自动合并非冲突数据
+- **冲突解决**：检测到冲突时显示交互式对话框
+  - 下载：为每个冲突选择本地或云端版本
+  - 上传：预览更改，选择覆盖或跳过冲突
+- 上传/下载预览准确显示将要更改的内容
+- 支持通过输入 Gist ID 使用现有 Gist
+- 首次上传自动创建新 Gist
 
-## Installation (Developer Mode)
+## 安装（开发者模式）
 
-1. Open `chrome://extensions/`
-2. Enable **Developer mode**
-3. Click **Load unpacked**
-4. Select this project root directory (the one containing manifest.json)
+1. 打开 `chrome://extensions/`
+2. 启用 **开发者模式**
+3. 点击 **加载已解压的扩展程序**
+4. 选择此项目的根目录（包含 manifest.json 的目录）
 
-## Usage
+## 使用方法
 
-### Configure Websites
-1. Open Popup and click `Settings`
-2. In `Frequently Used Websites`, click `Add Website`
-3. Enter name and URL (must include protocol, e.g. `https://`)
-4. Save and optionally adjust order with move up/down
+### 配置网站
+1. 打开弹窗并点击 `设置`
+2. 在 `常用网站` 中，点击 `添加网站`
+3. 输入名称和 URL（必须包含协议，例如 `https://`）
+4. 保存并通过上/下按钮调整顺序
 
-### Launch All Websites
-- Click `Launch All Websites` in Popup or Options
-- Only enabled websites are opened
-- Websites open in reverse order and are pinned
+### 启动所有网站
+- 在弹窗或选项中点击 `启动所有网站`
+- 只有启用的网站才会被打开
+- 网站按倒序打开并自动固定
 
-### Configure Prompts
-1. In `AI Prompts`, click `Add Prompt`
-2. Enter title and content
-3. Save and optionally reorder with move up/down
+### 配置提示词
+1. 在 `AI 提示词` 中，点击 `添加提示词`
+2. 输入标题和内容
+3. 保存并可通过上/下按钮重新排序
 
-### Use Prompts
-- **Popup:** click the copy button on a prompt item
-- **Web page context menu:** `Quick Launch Prompts` → select a prompt to copy
+### 使用提示词
+- **弹窗**：点击提示词项上的复制按钮
+- **网页右键菜单**：`Quick Launch Prompts` → 选择一个提示词进行复制
 
-### Cloud Sync Setup
+### 云端同步设置
 
-#### First Time Setup
-1. Go to GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
-2. Generate new token with `gist` scope
-3. In Options page "Cloud Sync" section, paste the token and click "Save Token"
+#### 首次设置
+1. 进入 GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
+2. 生成具有 `gist` 权限的新 token
+3. 在选项页面的"云端同步"部分，粘贴 token 并点击"保存 Token"
 
-#### Upload Data
-1. Click "Upload to Cloud"
-2. **Preview Changes**: See what will be added, modified, or removed
-3. **Handle Conflicts** (if any):
-   - Choose **Overwrite Cloud** to replace cloud versions with your local data
-   - Choose **Skip Conflicts** to keep cloud versions for conflicting items
-4. Confirm upload
+#### 上传数据
+1. 点击"上传到云端"
+2. **预览更改**：查看将要添加、修改或删除的内容
+3. **处理冲突**（如果有）：
+   - 选择 **覆盖云端** 用本地数据替换云端版本
+   - 选择 **跳过冲突** 为冲突项目保留云端版本
+4. 确认上传
 
-#### Download Data
-1. Enter Gist ID (or use the one from previous upload)
-2. Click "Download from Cloud"
-3. **Auto-Merge**: Non-conflicting items are merged automatically
-4. **Resolve Conflicts** (if any):
-   - Review side-by-side comparison of local and cloud versions
-   - Choose which version to keep for each conflict
-   - Click "Apply Resolutions" when done
+#### 下载数据
+1. 输入 Gist ID（或使用之前上传的 ID）
+2. 点击"从云端下载"
+3. **自动合并**：非冲突项目自动合并
+4. **解决冲突**（如果有）：
+   - 查看本地和云端版本的并排比较
+   - 为每个冲突选择要保留的版本
+   - 完成后点击"应用解决方案"
 
-### Import / Export
-- `Export Data`: download a backup JSON
-- `Import Data`: choose a JSON file and confirm overwrite
+### 导入 / 导出
+- `导出数据`：下载 JSON 备份文件
+- `导入数据`：选择 JSON 文件并确认覆盖
 
-## Project Structure
+## 项目结构
 
 ```
 quick-launch/
@@ -110,9 +110,9 @@ quick-launch/
 │   ├── icon48.png
 │   └── icon128.png
 └── src/
-    ├── background.js         # Context menu, notifications, copy orchestration
-    ├── offscreen.html        # Offscreen document
-    ├── offscreen.js          # Offscreen clipboard logic
+    ├── background.js         # 右键菜单、通知、复制编排
+    ├── offscreen.html        # Offscreen 文档
+    ├── offscreen.js          # Offscreen 剪贴板逻辑
     ├── popup/
     │   ├── popup.html
     │   ├── popup.css
@@ -125,61 +125,61 @@ quick-launch/
         ├── storage.js
         ├── export.js
         ├── import.js
-        └── merge.js          # Smart merge and conflict resolution
+        └── merge.js          # 智能合并和冲突解决
 ```
 
-## Permissions
+## 权限
 
-This extension uses the following permissions in `manifest.json`:
+此扩展在 `manifest.json` 中使用以下权限：
 
-- `storage`: persist websites/prompts and settings
-- `tabs`: create tabs and pin tabs
-- `scripting`: execute clipboard copy script in active tab context
-- `contextMenus`: create right-click menus
-- `activeTab`: access the currently active tab
-- `notifications`: show copy status notifications
-- `offscreen`: create offscreen document for clipboard fallback
-- `clipboardWrite`: write text to clipboard
+- `storage`：持久化网站/提示词和设置
+- `tabs`：创建标签页和固定标签页
+- `scripting`：在当前标签页上下文中执行剪贴板复制脚本
+- `contextMenus`：创建右键菜单
+- `activeTab`：访问当前活动的标签页
+- `notifications`：显示复制状态通知
+- `offscreen`：为剪贴板备用方案创建 offscreen 文档
+- `clipboardWrite`：写入文本到剪贴板
 
-## Sync Behavior
+## 同步行为
 
-### Uniqueness Rules
-- **Websites**: Identified by `name` (not URL)
-  - Same name + different URL = Conflict
-  - Different names = Different items
-- **Prompts**: Identified by `title`
-  - Same title + different content = Conflict
-  - Different titles = Different items
+### 唯一性规则
+- **网站**：通过 `name` 标识（而非 URL）
+  - 相同名称 + 不同 URL = 冲突
+  - 不同名称 = 不同项目
+- **提示词**：通过 `title` 标识
+  - 相同标题 + 不同内容 = 冲突
+  - 不同标题 = 不同项目
 
-### Merge Logic
+### 合并逻辑
 
-**Auto-Merge (No Conflict):**
-- Local-only items → kept
-- Cloud-only items → added
-- Identical items → kept once
+**自动合并（无冲突）：**
+- 仅本地有的项目 → 保留
+- 仅云端有的项目 → 添加
+- 相同的项目 → 保留一份
 
-**Conflict Resolution Required:**
-- Same identifier exists in both but with different content
-- User chooses which version to keep via interactive dialog
+**需要冲突解决：**
+- 本地和云端存在相同标识符但内容不同
+- 用户通过交互式对话框选择要保留的版本
 
-## Debugging
+## 调试
 
-- Background / Service Worker logs: open `chrome://extensions/`, then open the extension's Service Worker
-- Popup debugging: right-click extension icon → `Inspect`
-- Options debugging: open the Options page and press `F12`
+- 后台/Service Worker 日志：打开 `chrome://extensions/`，然后打开扩展的 Service Worker
+- 弹窗调试：右键点击扩展图标 → `检查`
+- 选项调试：打开选项页面并按 `F12`
 
-## Version History
+## 版本历史
 
 ### 2.0.0
-- **NEW**: Smart conflict resolution for cloud sync
-- **NEW**: Upload preview showing changes before overwriting
-- **NEW**: Download auto-merge with interactive conflict dialog
-- **NEW**: Choose between "Overwrite Cloud" or "Skip Conflicts" when uploading
-- **CHANGE**: Websites now use `name` as unique identifier (was `url`)
-- **FIX**: Duplicate names with different URLs now detected as conflicts
+- **新增**：云端同步智能冲突解决
+- **新增**：上传预览，覆盖前显示更改
+- **新增**：下载自动合并和交互式冲突对话框
+- **新增**：上传时选择"覆盖云端"或"跳过冲突"
+- **变更**：网站现在使用 `name` 作为唯一标识符（之前是 `url`）
+- **修复**：相同名称但不同 URL 现在会被检测为冲突
 
 ### 1.0.0
-- Initial release
-- Website and prompt management
-- Quick launch functionality
-- Basic cloud sync (simple overwrite)
+- 初始版本
+- 网站和提示词管理
+- 快速启动功能
+- 基础云端同步（简单覆盖）
