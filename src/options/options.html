@@ -108,6 +108,28 @@
     </div>
   </div>
 
+  <!-- Upload Preview Modal -->
+  <div id="uploadPreviewModal" class="modal">
+    <div class="modal-content upload-preview-dialog">
+      <span class="close" data-target="uploadPreviewModal">&times;</span>
+      <h2>Upload Preview</h2>
+      <p>The following changes will be made to your cloud data:</p>
+
+      <div class="preview-changes" id="previewChanges">
+        <!-- Dynamically populated -->
+      </div>
+
+      <div class="preview-summary" id="previewSummary">
+        <!-- Dynamically populated -->
+      </div>
+
+      <div class="preview-actions">
+        <button class="btn btn-secondary cancel-btn">Cancel</button>
+        <button class="btn btn-success confirm-btn">Upload to Cloud</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Website Edit Modal -->
   <div id="websiteModal" class="modal">
     <div class="modal-content">
