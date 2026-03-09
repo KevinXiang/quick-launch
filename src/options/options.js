@@ -776,7 +776,8 @@ async function handleUploadData() {
     return;
   }
 
-  // Get gist name from input
+  // Get gist ID and name from input (use current input values, not saved settings)
+  const gistId = document.getElementById('gistId').value.trim() || null;
   const gistName = document.getElementById('gistName').value.trim() || null;
 
   try {
@@ -786,11 +787,11 @@ async function handleUploadData() {
     // Fetch cloud data for comparison if Gist exists
     let previewData = null;
 
-    if (syncSettings.gistId) {
+    if (gistId) {
       showSyncStatus('loading', 'Comparing with cloud data...');
 
       try {
-        const cloudData = await downloadFromGist(syncSettings.githubToken, syncSettings.gistId, gistName);
+        const cloudData = await downloadFromGist(syncSettings.githubToken, gistId, gistName);
 
         if (cloudData.websites && cloudData.prompts) {
           previewData = compareForUpload(localData, cloudData);
@@ -828,11 +829,11 @@ async function handleUploadData() {
 
     // If user chose to skip conflicts, we need to merge local with cloud
     // keeping cloud versions for conflicts, local for additions
-    if (result.conflictAction === 'skip' && syncSettings.gistId) {
+    if (result.conflictAction === 'skip' && gistId) {
       showSyncStatus('loading', 'Preparing data (skipping conflicts)...');
 
       try {
-        const cloudData = await downloadFromGist(syncSettings.githubToken, syncSettings.gistId, gistName);
+        const cloudData = await downloadFromGist(syncSettings.githubToken, gistId, gistName);
 
         if (cloudData.websites && cloudData.prompts) {
           // Create merged data keeping cloud for conflicts, local for new items
@@ -882,7 +883,7 @@ async function handleUploadData() {
 
     const gist = await uploadToGist(
       syncSettings.githubToken,
-      syncSettings.gistId,
+      gistId,
       dataToUpload,
       gistName
     );
