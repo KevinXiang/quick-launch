@@ -111,6 +111,7 @@ async function loadSyncSettings() {
     syncSettings = await getSyncSettings();
     document.getElementById('githubToken').value = syncSettings.githubToken || '';
     document.getElementById('gistId').value = syncSettings.gistId || '';
+    document.getElementById('gistName').value = syncSettings.gistName || '';
   } catch (error) {
     console.error('Failed to load sync settings:', error);
   }
@@ -775,6 +776,9 @@ async function handleUploadData() {
     return;
   }
 
+  // Get gist name from input
+  const gistName = document.getElementById('gistName').value.trim() || null;
+
   try {
     // Get all local data
     const localData = await getAllData();
@@ -786,7 +790,7 @@ async function handleUploadData() {
       showSyncStatus('loading', 'Comparing with cloud data...');
 
       try {
-        const cloudData = await downloadFromGist(syncSettings.githubToken, syncSettings.gistId);
+        const cloudData = await downloadFromGist(syncSettings.githubToken, syncSettings.gistId, gistName);
 
         if (cloudData.websites && cloudData.prompts) {
           previewData = compareForUpload(localData, cloudData);
@@ -828,7 +832,7 @@ async function handleUploadData() {
       showSyncStatus('loading', 'Preparing data (skipping conflicts)...');
 
       try {
-        const cloudData = await downloadFromGist(syncSettings.githubToken, syncSettings.gistId);
+        const cloudData = await downloadFromGist(syncSettings.githubToken, syncSettings.gistId, gistName);
 
         if (cloudData.websites && cloudData.prompts) {
           // Create merged data keeping cloud for conflicts, local for new items
@@ -879,12 +883,14 @@ async function handleUploadData() {
     const gist = await uploadToGist(
       syncSettings.githubToken,
       syncSettings.gistId,
-      dataToUpload
+      dataToUpload,
+      gistName
     );
 
     // Update sync settings
     syncSettings.gistId = gist.id;
     syncSettings.gistUrl = gist.html_url;
+    syncSettings.gistName = gistName;
     syncSettings.lastUploadTime = Date.now();
     syncSettings.lastSyncTime = Date.now();
     await saveSyncSettings(syncSettings);
@@ -928,8 +934,11 @@ async function handleDownloadData() {
   try {
     showSyncStatus('loading', 'Downloading from GitHub Gist...');
 
+    // Get gist name from input
+    const gistName = document.getElementById('gistName').value.trim() || null;
+
     // Download from gist
-    const cloudData = await downloadFromGist(syncSettings.githubToken, gistId);
+    const cloudData = await downloadFromGist(syncSettings.githubToken, gistId, gistName);
 
     // Validate data format
     if (!cloudData.websites || !cloudData.prompts) {

@@ -3,21 +3,24 @@
  */
 
 const GIST_API_BASE = 'https://api.github.com/gists';
-const GIST_FILENAME = 'quick-launch-data.json';
+const DEFAULT_GIST_FILENAME = 'quick-launch-data.json';
 
 /**
  * Upload data to GitHub Gist
  * @param {string} token - GitHub Personal Access Token
  * @param {string} gistId - Existing Gist ID (empty for new Gist)
  * @param {object} data - Data to upload {websites, prompts}
+ * @param {string} gistName - Optional custom filename (default: 'quick-launch-data.json')
  * @returns {Promise<object>} - Gist response {id, html_url, files}
  */
-async function uploadToGist(token, gistId, data) {
+async function uploadToGist(token, gistId, data, gistName = null) {
+  const filename = gistName || DEFAULT_GIST_FILENAME;
+
   const payload = {
     description: "Quick Launch Extension Data",
     public: false,
     files: {
-      [GIST_FILENAME]: {
+      [filename]: {
         content: JSON.stringify(data)
       }
     }
@@ -48,9 +51,12 @@ async function uploadToGist(token, gistId, data) {
  * Download data from GitHub Gist
  * @param {string} token - GitHub Personal Access Token
  * @param {string} gistId - Gist ID
+ * @param {string} gistName - Optional custom filename (default: 'quick-launch-data.json')
  * @returns {Promise<object>} - Downloaded data {websites, prompts}
  */
-async function downloadFromGist(token, gistId) {
+async function downloadFromGist(token, gistId, gistName = null) {
+  const filename = gistName || DEFAULT_GIST_FILENAME;
+
   const response = await fetch(`${GIST_API_BASE}/${gistId}`, {
     headers: {
       'Authorization': `Bearer ${token}`,
@@ -65,11 +71,28 @@ async function downloadFromGist(token, gistId) {
 
   const gist = await response.json();
 
-  if (!gist.files || !gist.files[GIST_FILENAME]) {
-    throw new Error('Gist data file not found');
+  // Validate gistName if provided
+  if (gistName && !gist.files[filename]) {
+    const availableFiles = Object.keys(gist.files).join(', ');
+    throw new Error(
+      `Gist校验失败: 在 Gist ID "${gistId}" 中找不到文件名为 "${filename}" 的文件。\n` +
+      `该 Gist 中包含的文件: ${availableFiles || '(无)'}\n\n` +
+      `请检查 Gist ID 和 Gist Filename 是否正确。`
+    );
   }
 
-  const content = gist.files[GIST_FILENAME].content;
+  // Use default filename if gistName not provided and default doesn't exist
+  const targetFile = gist.files[filename] || gist.files[DEFAULT_GIST_FILENAME];
+
+  if (!targetFile) {
+    const availableFiles = Object.keys(gist.files).join(', ');
+    throw new Error(
+      `Gist数据文件未找到: 在 Gist 中找不到 "${filename}" 或 "${DEFAULT_GIST_FILENAME}"。\n` +
+      `该 Gist 中包含的文件: ${availableFiles || '(无)'}`
+    );
+  }
+
+  const content = targetFile.content;
   return JSON.parse(content);
 }
 

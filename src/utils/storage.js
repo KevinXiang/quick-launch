@@ -113,6 +113,7 @@ async function getSyncSettings() {
         resolve(result[STORAGE_KEYS.SYNC] || {
           githubToken: '',
           gistId: '',
+          gistName: '',
           gistUrl: '',
           lastSyncTime: null,
           lastUploadTime: null
