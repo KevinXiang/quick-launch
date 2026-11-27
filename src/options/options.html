@@ -63,77 +63,6 @@
         <input type="file" id="importFile" accept=".json" style="display: none;">
       </div>
     </section>
-
-    <!-- Cloud Sync Section -->
-    <section class="section">
-      <h2>Cloud Sync (GitHub Gist)</h2>
-
-      <div class="form-group">
-        <label for="githubToken">GitHub Personal Access Token:</label>
-        <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxx" />
-        <small class="help-text">Token will be saved locally. Requires <code>gist</code> scope. <a href="https://github.com/settings/tokens/new" target="_blank">Create Token</a></small>
-      </div>
-
-      <div class="form-group">
-        <label for="gistId">Gist ID:</label>
-        <input type="text" id="gistId" placeholder="Auto-created on first upload" />
-        <small class="help-text">Leave empty to create a new Gist, or enter existing Gist ID to use.</small>
-      </div>
-
-      <div class="form-group">
-        <label for="gistName">Gist Filename:</label>
-        <input type="text" id="gistName" placeholder="quick-launch-data.json" />
-        <small class="help-text">Optional. Default is "quick-launch-data.json". When downloading with a custom name, both Gist ID and filename must match.</small>
-      </div>
-
-      <div class="actions">
-        <button id="saveToken" class="btn btn-primary">Save Token</button>
-        <button id="uploadData" class="btn btn-success">Upload to Cloud</button>
-        <button id="downloadData" class="btn btn-info">Download from Cloud</button>
-      </div>
-
-      <div id="syncStatus" class="sync-status"></div>
-    </section>
-  </div>
-
-  <!-- Conflict Resolution Modal -->
-  <div id="conflictModal" class="modal">
-    <div class="modal-content conflict-dialog">
-      <span class="close" data-target="conflictModal">&times;</span>
-      <h2>Resolve Sync Conflicts</h2>
-      <p id="conflictSummary">Found N conflicts. Please choose how to resolve each:</p>
-
-      <div class="conflict-list" id="conflictList">
-        <!-- Dynamically populated -->
-      </div>
-
-      <div class="conflict-actions">
-        <button class="btn btn-secondary cancel-btn">Cancel Sync</button>
-        <button class="btn btn-primary apply-btn" disabled>Apply Resolutions</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Upload Preview Modal -->
-  <div id="uploadPreviewModal" class="modal">
-    <div class="modal-content upload-preview-dialog">
-      <span class="close" data-target="uploadPreviewModal">&times;</span>
-      <h2>Upload Preview</h2>
-      <p>The following changes will be made to your cloud data:</p>
-
-      <div class="preview-changes" id="previewChanges">
-        <!-- Dynamically populated -->
-      </div>
-
-      <div class="preview-summary" id="previewSummary">
-        <!-- Dynamically populated -->
-      </div>
-
-      <div class="preview-actions">
-        <button class="btn btn-secondary cancel-btn">Cancel</button>
-        <button class="btn btn-success confirm-btn">Upload to Cloud</button>
-      </div>
-    </div>
   </div>
 
   <!-- Website Edit Modal -->
@@ -189,8 +118,6 @@
   <script src="../utils/storage.js"></script>
   <script src="../utils/export.js"></script>
   <script src="../utils/import.js"></script>
-  <script src="../utils/gist.js"></script>
-  <script src="../utils/merge.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
