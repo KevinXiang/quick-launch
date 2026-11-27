@@ -110,8 +110,7 @@ function setupEventListeners() {
 
   // Launch all websites
   document.getElementById('launchAll').addEventListener('click', async () => {
-    const result = await chrome.storage.local.get(['quick_launch_websites']);
-    const websites = result.quick_launch_websites || [];
+    const websites = await getWebsites();
 
     if (websites.length === 0) {
       alert('Please add websites first!');
@@ -180,6 +179,16 @@ function setupEventListeners() {
   window.addEventListener('click', (e) => {
     if (e.target.classList.contains('modal')) {
       e.target.style.display = 'none';
+    }
+  });
+
+  // Refresh lists automatically when Chrome sync delivers remote updates
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (isWebsiteStorageChange(changes, areaName)) {
+      loadWebsites();
+    }
+    if (isPromptStorageChange(changes, areaName)) {
+      loadPrompts();
     }
   });
 }

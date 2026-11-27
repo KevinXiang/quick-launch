@@ -29,9 +29,11 @@
 - 导入 JSON 并覆盖现有数据
 - 导入后自动刷新网站和提示词列表
 
-### 5) 数据持久化
-- 所有数据存储在 `chrome.storage.local`
-- 浏览器刷新/重启后数据保持不变
+### 5) 数据持久化与 Chrome 账号云同步
+- 所有网站与提示词数据通过 `chrome.storage.sync` 自动分片存储（单条 Key 自动控制在 8 KB 以内，总容量上限 100 KB）
+- `manifest.json` 内置固定 RSA 公钥 `"key"`，确保多台电脑以开发者模式「加载已解压的扩展程序」安装时生成相同的 Extension ID（`nhaofeebdfbaaaojmhjofinddaajjdhc`）
+- 在多台电脑的 Chrome 登录同一 Google 账号并开启「扩展程序」同步后，数据自动跨设备同步
+- 首次从旧本地版本升级时，由于 Extension ID 发生变化，建议先通过「导出数据」备份 JSON，重新加载扩展后再「导入数据」即可自动同步到云端
 
 ## 安装（开发者模式）
 

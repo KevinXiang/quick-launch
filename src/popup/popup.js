@@ -73,8 +73,7 @@ async function loadPrompts() {
 function setupEventListeners() {
   // Launch all websites
   document.getElementById('launchAll').addEventListener('click', async () => {
-    const result = await chrome.storage.local.get(['quick_launch_websites']);
-    const websites = result.quick_launch_websites || [];
+    const websites = await getWebsites();
 
     if (websites.length === 0) {
       showMessage('Please add websites in settings first!');

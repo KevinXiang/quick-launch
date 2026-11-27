@@ -1,3 +1,5 @@
+importScripts('utils/storage.js');
+
 // Initialize on extension install or startup
 chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
@@ -11,51 +13,57 @@ createContextMenus();
 
 // Listen for storage changes, dynamically update context menu
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === 'local' && changes.quick_launch_prompts) {
+  if (isPromptStorageChange(changes, areaName)) {
     recreateContextMenus();
   }
 });
 
 /**
- * Create context menu
+ * Create context menu (serialized to avoid concurrent removeAll/create races)
  */
-async function createContextMenus() {
-  return new Promise((resolve) => {
-    chrome.storage.local.get(['quick_launch_prompts'], (result) => {
-      const prompts = result.quick_launch_prompts || [];
+let menuRebuildQueue = Promise.resolve();
 
-      // Remove all existing menus first
-      chrome.contextMenus.removeAll(() => {
-        // Create parent menu
-        chrome.contextMenus.create({
-          id: 'quick_launch_parent',
-          title: 'Quick Launch Prompts',
-          contexts: ['selection', 'link', 'image', 'video', 'audio', 'page']
-        }, () => {
-          if (prompts.length === 0) {
-            // No prompts, add disabled placeholder item
-            chrome.contextMenus.create({
-              id: 'no_prompts_placeholder',
-              parentId: 'quick_launch_parent',
-              title: 'No prompts configured',
-              enabled: false
-            });
-          } else {
-            // Create submenu for each prompt
-            prompts.forEach((prompt, index) => {
+function createContextMenus() {
+  menuRebuildQueue = menuRebuildQueue
+    .catch(() => {})
+    .then(async () => {
+      const prompts = await getPrompts();
+
+      return new Promise((resolve) => {
+        // Remove all existing menus first
+        chrome.contextMenus.removeAll(() => {
+          // Create parent menu
+          chrome.contextMenus.create({
+            id: 'quick_launch_parent',
+            title: 'Quick Launch Prompts',
+            contexts: ['selection', 'link', 'image', 'video', 'audio', 'page']
+          }, () => {
+            if (prompts.length === 0) {
+              // No prompts, add disabled placeholder item
               chrome.contextMenus.create({
-                id: `prompt_${index}`,
+                id: 'no_prompts_placeholder',
                 parentId: 'quick_launch_parent',
-                title: prompt.title || `Prompt ${index + 1}`,
-                contexts: ['selection', 'link', 'image', 'video', 'audio', 'page']
+                title: 'No prompts configured',
+                enabled: false
               });
-            });
-          }
-          resolve();
+            } else {
+              // Create submenu for each prompt
+              prompts.forEach((prompt, index) => {
+                chrome.contextMenus.create({
+                  id: `prompt_${index}`,
+                  parentId: 'quick_launch_parent',
+                  title: prompt.title || `Prompt ${index + 1}`,
+                  contexts: ['selection', 'link', 'image', 'video', 'audio', 'page']
+                });
+              });
+            }
+            resolve();
+          });
         });
       });
     });
-  });
+
+  return menuRebuildQueue;
 }
 
 /**
@@ -75,8 +83,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     const index = parseInt(menuId.replace('prompt_', ''));
 
     // Get corresponding prompt content
-    const result = await chrome.storage.local.get(['quick_launch_prompts']);
-    const prompts = result.quick_launch_prompts || [];
+    const prompts = await getPrompts();
     const prompt = prompts[index];
 
     if (prompt) {
@@ -177,8 +184,7 @@ async function ensureOffscreenDocument() {
  * Launch all websites and pin them
  */
 async function launchAllWebsites() {
-  const result = await chrome.storage.local.get(['quick_launch_websites']);
-  const websites = result.quick_launch_websites || [];
+  const websites = await getWebsites();
 
   for (const website of websites) {
     if (website.url && website.enabled !== false) {
