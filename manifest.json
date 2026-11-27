@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Quick Launch",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Quickly launch frequently used websites and manage AI prompts",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7/CFIO/38IKQffURsgt6UKLJwPKVQQfRUFxKGRsvkaMHWxY9o3VcFfqP5ykeWOwYp0jyaEh+81ZJNu8Ivu5jQbtcWYltQQZpYz+krByVC/MYCRgDhCT7Gx4iBc1GriZ4ynnpavk5FVNFjpHB0G2qY0Hp3i92G4TcErsxy7no6DzdQVLVhQdHoR1eYbj/Qno93t32HifhWXdYWZmlumsMiqD42fjA0cAr++wAWVn8I7JZTl4lxfy3mBpO8kun+gUB1gNXe7OpllTmiPauhYWnrN0aDH2ztRV1WMnHidtV8xMX1SnFp7s3D1GKzg6Dq7YxBwj/mJxzsOaulvvS7UwJkQIDAQAB",
   "permissions": [
